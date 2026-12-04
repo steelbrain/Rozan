@@ -24,6 +24,11 @@ style:
     max: 4
   MaxLineLength:
     maxLineLength: 120
+  StringShouldBeRawString:
+    # Protocol text (RTSP and HTTP messages with CRLF line ends, quoted header
+    # parameters, XML) reads closest to the specs with escapes, and a raw
+    # string cannot hold \r\n. Off by default before detekt 2.0.0-alpha.7.
+    active: false
 
 naming:
   FunctionNaming:
