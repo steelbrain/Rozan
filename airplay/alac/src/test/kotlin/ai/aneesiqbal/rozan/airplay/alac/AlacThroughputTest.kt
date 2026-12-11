@@ -65,9 +65,19 @@ class AlacThroughputTest {
             val shorts = ShortArray(decoder.minOutputSize)
             val ints = IntArray(decoder.minOutputSize)
             val packets = stream.packets
-            repeat(2) { round ->
+            // Rounds run until QUIET_ROUNDS in a row allocate nothing. Each round decodes every packet of the stream
+            // many times (16-bit streams alternate the ShortArray and IntArray outputs), so a per-packet allocation
+            // shows in every round. The first rounds may include one-off work that HotSpot charges to this thread
+            // at a point set by its JIT counters and by what ran earlier in the JVM: class loading, and on the first
+            // C2 compile request for a method of a class, interning every string constant of that class not yet
+            // resolved (CompileBroker::compile_method; about 1 KB of unused messages and templates for
+            // AlacDecoder), so no fixed warm-up is sure to cover it.
+            val allocations = LongArray(MAX_ROUNDS)
+            var quiet = 0
+            var round = 0
+            while (round < MAX_ROUNDS && quiet < QUIET_ROUNDS) {
                 val before = counter.currentThreadAllocatedBytes
-                for (i in 0 until 2_000) {
+                for (i in 0 until DECODES_PER_ROUND) {
                     val packet = packets[i % packets.size]
                     if (stream.config.bitDepth == 16 && i % 2 == 0) {
                         decoder.decode(packet, 0, packet.size, shorts)
@@ -75,10 +85,16 @@ class AlacThroughputTest {
                         decoder.decode(packet, 0, packet.size, ints)
                     }
                 }
-                val allocated = counter.currentThreadAllocatedBytes - before
-                // The first round may include class loading and JIT bookkeeping.
-                if (round == 1) assertEquals(0L, allocated, "${stream.name}: bytes allocated by 2000 decodes")
+                allocations[round] = counter.currentThreadAllocatedBytes - before
+                quiet = if (allocations[round] == 0L) quiet + 1 else 0
+                round++
             }
+            assertEquals(
+                QUIET_ROUNDS,
+                quiet,
+                "${stream.name}: bytes allocated by each round of $DECODES_PER_ROUND decodes: " +
+                    allocations.copyOf(round).contentToString(),
+            )
         }
     }
 
@@ -103,5 +119,9 @@ class AlacThroughputTest {
     private companion object {
         const val WARM_UP_NANOS = 500_000_000L
         const val MEASURE_NANOS = 1_000_000_000L
+
+        const val DECODES_PER_ROUND = 2_000
+        const val MAX_ROUNDS = 12
+        const val QUIET_ROUNDS = 3
     }
 }
