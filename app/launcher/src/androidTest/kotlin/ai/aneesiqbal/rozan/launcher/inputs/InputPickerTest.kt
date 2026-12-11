@@ -2,6 +2,7 @@ package ai.aneesiqbal.rozan.launcher.inputs
 
 import ai.aneesiqbal.rozan.launcher.PACKAGE
 import ai.aneesiqbal.rozan.launcher.R
+import ai.aneesiqbal.rozan.launcher.SystemIntents
 import ai.aneesiqbal.rozan.launcher.device
 import ai.aneesiqbal.rozan.launcher.instrumentation
 import ai.aneesiqbal.rozan.launcher.launchHome
@@ -13,6 +14,7 @@ import ai.aneesiqbal.rozan.launcher.targetContext
 import ai.aneesiqbal.rozan.launcher.waitUntil
 import android.content.ComponentName
 import android.util.Log
+import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -79,6 +81,18 @@ class InputPickerTest {
             device.waitForIdle()
             assertEquals("left stays on the gear", R.id.settings_button, scenario.focusedId())
         }
+    }
+
+    @Test
+    fun aPickerWithALinkIsStartedWithIt() {
+        // Fire TV Edition's helper opens the Inputs tab only for its link (research doc 9.3).
+        val helper = "${InputPickers.FIRE_LAUNCHER}.util.MenuNavigationHelperActivity"
+        val target =
+            PickerTarget(InputPickers.ACTION_VIEW, InputPickers.FIRE_LAUNCHER, helper, InputPickers.FIRE_INPUTS_LINK)
+        val intent = SystemIntents.inputPicker(target)
+        assertEquals(InputPickers.ACTION_VIEW, intent.action)
+        assertEquals(InputPickers.FIRE_INPUTS_LINK.toUri(), intent.data)
+        assertEquals(ComponentName(InputPickers.FIRE_LAUNCHER, helper), intent.component)
     }
 
     @Test

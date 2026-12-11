@@ -15,6 +15,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
+import androidx.core.net.toUri
 
 /**
  * Every intent the launcher sends to the system, in one place, so
@@ -124,6 +125,7 @@ object SystemIntents {
      */
     internal fun inputPicker(query: PickerQuery): Intent {
         val intent = if (query.action != null) Intent(query.action) else Intent()
+        query.data?.let { intent.data = it.toUri() }
         val packageName = query.packageName ?: return intent
         val className = query.className ?: return intent.setPackage(packageName)
         return intent.setComponent(ComponentName(packageName, className))
@@ -134,7 +136,7 @@ object SystemIntents {
      * system's chooser never appears (docs/research/tv-inputs.md, section 9.2).
      */
     internal fun inputPicker(target: PickerTarget): Intent =
-        inputPicker(PickerQuery(target.action, target.packageName, target.className))
+        inputPicker(PickerQuery(target.action, target.packageName, target.className, target.data))
 
     /**
      * Starts the first candidate that the system accepts. Returns false if

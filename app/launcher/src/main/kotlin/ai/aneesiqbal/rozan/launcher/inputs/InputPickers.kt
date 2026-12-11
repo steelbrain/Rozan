@@ -2,13 +2,15 @@ package ai.aneesiqbal.rozan.launcher.inputs
 
 /**
  * One way to reach a system input picker: an action, a package, a class, or
- * a mix. A query with a class names one activity; one without asks the
- * package manager which activities answer the action.
+ * a mix, and the URI [data] the action is about, if any. A query with a class
+ * names one activity; one without asks the package manager which activities
+ * answer the action.
  */
 internal data class PickerQuery(
     val action: String?,
     val packageName: String? = null,
     val className: String? = null,
+    val data: String? = null,
 )
 
 /** An activity that answers a [PickerQuery], as the package manager describes it. */
@@ -22,11 +24,15 @@ internal data class PickerActivity(
     val system: Boolean,
 )
 
-/** A system input picker that Rozan may start: [action] (none for a bare component) sent to one activity. */
+/**
+ * A system input picker that Rozan may start: [action] (none for a bare
+ * component), with [data] if the query had any, sent to one activity.
+ */
 internal data class PickerTarget(
     val action: String?,
     val packageName: String,
     val className: String,
+    val data: String? = null,
 )
 
 /** What the package manager says about the picker candidates. [SystemPickerResolver] asks the real one. */
@@ -55,7 +61,8 @@ internal interface PickerResolver {
  *
  * - The candidates are tried in [CANDIDATES] order: the AOSP Live TV action,
  *   which vendor pickers and the classic Android TV home also answer, then
- *   Fire TV Edition's inputs screen, then the Fire TV Cube's input chooser.
+ *   Fire TV Edition's inputs screen (its link, then the older action), then
+ *   the Fire TV Cube's input chooser.
  * - Only activities of system apps count: the button opens the TV's own
  *   picker, never an app that claims the action.
  * - An activity counts only if it is exported and needs no permission, or one
@@ -72,7 +79,20 @@ internal object InputPickers {
     /** The AOSP Live TV app's picker action (research doc 9.2); not a public SDK constant. */
     const val ACTION_VIEW_INPUTS = "com.android.tv.action.VIEW_INPUTS"
 
-    /** Fire TV Edition's inputs screen in the Fire TV home (research doc 9.2, UNCONFIRMED). */
+    /** `Intent.ACTION_VIEW`, spelled out to keep this file free of Android classes. */
+    const val ACTION_VIEW = "android.intent.action.VIEW"
+
+    /**
+     * Fire TV Edition's Inputs screen in the Fire TV home (research doc 9.3): the stock launcher's
+     * `MenuNavigationHelperActivity` answers a VIEW of this link and opens its Inputs tab.
+     */
+    const val FIRE_INPUTS_LINK = "amzn://com.amazon.tv.launcher/menuNavigation?locationID=inputs_destination"
+
+    /**
+     * The older route to that screen (research doc 9.2, UNCONFIRMED). Launcher 7330553.1 ignores it
+     * and shows its home tab (research doc 9.3), so it comes after [FIRE_INPUTS_LINK], for launchers
+     * without the link's helper.
+     */
     const val ACTION_FIRE_NAVIGATE_TO_INPUTS = "com.amazon.tv.action.NAVIGATE_TO_INPUTS"
     const val FIRE_LAUNCHER = "com.amazon.tv.launcher"
 
@@ -83,6 +103,7 @@ internal object InputPickers {
     val CANDIDATES: List<PickerQuery> =
         listOf(
             PickerQuery(ACTION_VIEW_INPUTS),
+            PickerQuery(ACTION_VIEW, packageName = FIRE_LAUNCHER, data = FIRE_INPUTS_LINK),
             PickerQuery(ACTION_FIRE_NAVIGATE_TO_INPUTS, packageName = FIRE_LAUNCHER),
             PickerQuery(action = null, packageName = FIRE_INPUT_SERVICE, className = FIRE_INPUT_CHOOSER),
         )
@@ -110,7 +131,7 @@ internal object InputPickers {
                     }
                 }
             }
-        return ordered.map { PickerTarget(query.action, it.packageName, it.className) }
+        return ordered.map { PickerTarget(query.action, it.packageName, it.className, query.data) }
     }
 
     private fun usable(

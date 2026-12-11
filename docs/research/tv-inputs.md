@@ -665,7 +665,8 @@ is **UNCONFIRMED**:
 | VU (Hisense) Google TV 11 | `com.vt.tv.input/.view.activity.MainActivity`, answers `VIEW_INPUTS` | **UNCONFIRMED** | [miproja1 #649](https://github.com/spocky/miproja1/issues/649) |
 | Sony BRAVIA (Android TV 9) | `com.sony.dtv.tvx/.inputselect.InputSelectionActivity`; actions `VIEW_INPUTS` and `com.sony.dtv.tvx.inputselect.intent.action.SHOW` | **UNCONFIRMED**; opened with `am start -n` | [miproja1 #653](https://github.com/spocky/miproja1/issues/653) |
 | TCL Google TV 11 | `VIEW_INPUTS` "opens com.tcl.suspension's source overlay" | **UNCONFIRMED** | [cleanyourtv #734](https://github.com/Gathin23/cleanyourtv/issues/734) |
-| Fire TV Edition | `com.amazon.tv.action.NAVIGATE_TO_INPUTS` on `com.amazon.tv.launcher` ("I haven't tested this") | **UNCONFIRMED** | [dumbtv #63](https://github.com/humblemuzzu/dumbtv/issues/63) |
+| Fire TV Edition | `android.intent.action.VIEW` of `amzn://com.amazon.tv.launcher/menuNavigation?locationID=inputs_destination`, answered by `com.amazon.tv.launcher/.util.MenuNavigationHelperActivity` | Exported, no permission, system app; opens the stock home's Inputs tab on a TCL 85Q550F, Fire OS 8.1.8.6, from adb and from Rozan's Inputs button | 9.3 |
+| Fire TV Edition, earlier report | `com.amazon.tv.action.NAVIGATE_TO_INPUTS` on `com.amazon.tv.launcher` ("I haven't tested this") | Resolves to `HomeActivity_vNext`, which ignores it on the same TCL and shows its home tab; **UNCONFIRMED** elsewhere | [dumbtv #63](https://github.com/humblemuzzu/dumbtv/issues/63), 9.3 |
 | Fire TV Cube | `com.amazon.tv.inputpreference.service/...player.InputChooserActivity` | **UNCONFIRMED**; shown only with adb | 8.5 |
 
 - `com.android.tv.action.VIEW_INPUTS` is not a public SDK constant; it is
@@ -680,8 +681,38 @@ is **UNCONFIRMED**:
 
 ### 9.3 Fire TV
 
-No public Amazon intent for the inputs screen was found. See the last two
-rows above, and 8.4 for the protected player.
+No public Amazon intent for the inputs screen was found. Tried with adb on a
+TCL 85Q550F (Fire TV built in, Fire OS 8.1.8.6, stock launcher 7330553.1),
+2026-12-11:
+
+- The remote's Input key is a global key: `GLOBAL_BUTTON` reaches
+  `com.amazon.tv.quicksettings/.GlobalKeyHandler`, which draws an input
+  overlay over the app in front. Its receiver needs `GLOBAL_HANDLER`
+  (`signature|privileged`), so an app cannot open that overlay. Left alone
+  for about 8 seconds, the overlay switches to the focused input.
+- The stock home's own Inputs tab (the drawer's Inputs) opens with a VIEW of
+  `amzn://com.amazon.tv.launcher/menuNavigation?locationID=inputs_destination`.
+  Only `com.amazon.tv.launcher/.util.MenuNavigationHelperActivity` answers
+  it: exported, no permission. It starts `HomeActivity_vNext` with extras,
+  which logs `inputs_destination -> inputs_tab`. With
+  `locationID=inputs_tab` instead, a toast says "Unable to perform action."
+- Rozan's Inputs button with this link (a test build) opened the Inputs tab
+  (the user's report, 2026-12-11; no log was kept).
+- `com.amazon.tv.action.NAVIGATE_TO_INPUTS` resolves to
+  `HomeActivity_vNext`, which ignores it on a warm or a cold start and
+  shows its home tab.
+- `InputChooserActivity` (8.5) is exported with no permission here, but it
+  starts and finishes within half a second without showing anything.
+  `LAUNCH_INPUTS` (`InputTabActivity`) and `StartQSActivity` need
+  `signature|privileged` permissions.
+
+A Fire TV Stick (AFTNA1322D) with the same launcher and Fire OS build
+resolves the deep link to the same helper (`query-activities` only; not
+started there), so Rozan shows the button there too; what the Stick's home
+shows for it is **UNCONFIRMED**. Older launchers and Fire OS 7 were not
+tried: whether they have the helper and the `inputs_destination` name there
+is **UNCONFIRMED**. See 8.4 for the
+protected player.
 
 ### 9.4 Sending the Inputs key
 
@@ -816,10 +847,10 @@ On each TV (Sony, TCL, Hisense, Philips, a Fire TV Edition set):
 8. On Google TV TVs: which app answers `VIEW_INPUTS` and the passthrough
    intent (Google's `launcherx`, the vendor's TV app, or Live Channels).
 9. Fire TV Edition: whether the passthrough intent still lands in Live TV
-   settings on current Fire OS 7, 8 and 14 builds; whether
-   `com.amazon.tv.action.NAVIGATE_TO_INPUTS` opens an inputs screen for an
-   app, which activity answers it, and whether it stays on screen with the
-   launcher's Home button redirect on; whether `VIEW_INPUTS` has a handler;
+   settings on current Fire OS 7, 8 and 14 builds; whether the Inputs deep
+   link (9.3, tried on one Fire OS 8.1.8.6 TV) opens the Inputs tab on
+   other builds, and whether it stays on screen with the launcher's Home
+   button redirect on; whether `VIEW_INPUTS` has a handler;
    whether a `TvView` plays HDMI without the CEC routing being a problem.
 10. Fire TV Cube (3rd gen): whether HDMI IN is in `getTvInputList()`, with
     which type, and what the passthrough intent does; whether
@@ -827,8 +858,8 @@ On each TV (Sony, TCL, Hisense, Philips, a Fire TV Edition set):
     can start it, and whether choosing HDMI IN there switches to it.
 11. On a Chromecast with Google TV, Google TV Streamer, Shield and Fire TV
     Stick: confirm the list holds no passthrough inputs, so the menu can be
-    left out there; which system activities answer `VIEW_INPUTS` or
-    `NAVIGATE_TO_INPUTS` and what they show (the button stays hidden on the
+    left out there; which system activities answer `VIEW_INPUTS` or the
+    Inputs deep link (9.3) and what they show (the button stays hidden on the
     boxes, and shows on a Fire TV Stick where one of Amazon's resolves); on
     a Google TV Streamer, whether its picker switches the TV's input over
     HDMI-CEC, which would be a reason to show the button there.
@@ -882,9 +913,17 @@ sections above:
   switch. The candidates, in order (9.2):
   1. `com.android.tv.action.VIEW_INPUTS`, which Live TV, vendor pickers and
      the classic home answer (7.1, 8.1, 9.2, 10.1).
-  2. `com.amazon.tv.action.NAVIGATE_TO_INPUTS` in `com.amazon.tv.launcher`
-     (Fire TV Edition, **UNCONFIRMED**).
-  3. `com.amazon.tv.inputpreference.service/com.amazon.tv.inputpreference.player.InputChooserActivity`
+  2. A VIEW of `amzn://com.amazon.tv.launcher/menuNavigation?locationID=inputs_destination`
+     in `com.amazon.tv.launcher` (Fire TV Edition, 9.3; opens the Inputs tab
+     on Fire OS 8.1.8.6, other builds **UNCONFIRMED**). A launcher that has
+     the helper but not this destination would start it, show "Unable to
+     perform action." and stay on its home tab; the next candidate is not
+     tried then.
+  3. `com.amazon.tv.action.NAVIGATE_TO_INPUTS` in `com.amazon.tv.launcher`
+     (Fire TV Edition, **UNCONFIRMED**), for launchers without the link's
+     helper. On Fire OS 8.1.8.6 it resolves but leaves the stock home on its
+     home tab (9.3), so it comes after the link.
+  4. `com.amazon.tv.inputpreference.service/com.amazon.tv.inputpreference.player.InputChooserActivity`
      (Fire TV Cube, **UNCONFIRMED**), started like `am start -n`, with no
      action.
 
@@ -897,8 +936,9 @@ sections above:
   `resolveActivity` names first (a vendor's priority or a preferred
   activity), then the stock home's, then the package manager's order; on the
   emulator that is the classic home's panel (10.1). `<queries>` entries name
-  both actions and the Cube's package, though `QUERY_ALL_PACKAGES` already
-  makes them visible. TvSettings' `InputsActivity` (7.2) is left out: it
+  both actions, the Fire TV launcher's package (which the link is sent to)
+  and the Cube's package, though `QUERY_ALL_PACKAGES` already makes them
+  visible. TvSettings' `InputsActivity` (7.2) is left out: it
   renames and hides inputs but cannot switch to one, so a button that opens
   it would not do what it says.
 - **When a picker does not start**: `startActivity` is wrapped for
@@ -914,12 +954,13 @@ sections above:
   opens, and on `ACTION_PACKAGE_ADDED`, `REMOVED` and `CHANGED` (the home
   screen's existing receiver; `pm disable-user` and `pm enable` send
   `CHANGED`). No polling or timers.
-- **The Home button redirect**: Fire OS 8 draws the inputs view that
-  `NAVIGATE_TO_INPUTS` opens inside `HomeActivity_vNext`
-  (home-button-override.md 2.1), which the redirect would replace with
-  Rozan. Before starting a picker, the launcher tells the redirect process
-  (`O` in home-button-override.md 6.4), which then holds the stock home
-  that comes next, and takes it back if nothing started.
+- **The Home button redirect**: Fire OS 8 draws its Inputs tab inside
+  `HomeActivity_vNext` (home-button-override.md 2.1), which the redirect
+  would replace with Rozan. Before starting a picker, the launcher tells the
+  redirect process (`O` in home-button-override.md 6.4), which then holds
+  the stock home that comes next, and takes it back if nothing started.
+  `MenuNavigationHelperActivity`, which the deep link starts first, is one
+  of the redirect's trampolines, so it does not end that hold.
 - **Sticks and boxes**: no passthrough inputs (8.2), so never the menu, and
   there is no public API to switch the TV's input from them (8.3). The
   button stays hidden there even where a system picker resolves. Off Fire
@@ -939,8 +980,9 @@ sections above:
   switcher needs `TUNE_INPUT` (8.4), so the menu could not switch anything.
   Rozan never has inputs of its own there, so the TV's own list is the only
   way: the button opens Amazon's inputs view or the Cube's chooser (or a
-  `VIEW_INPUTS` handler) where one of them resolves as above; both Amazon
-  routes are **UNCONFIRMED** (11). The flag is the system feature that
+  `VIEW_INPUTS` handler) where one of them resolves as above. The Inputs
+  link opened the Inputs tab on one Fire OS 8.1.8.6 TV (9.3); the other
+  Amazon routes are **UNCONFIRMED** (11). The flag is the system feature that
   `HomeSetupReader.isFireOs` reads. The one reported
   route for switching inside an app is a `TvView` in its own activity (6.4,
   8.4), which would make Rozan the player of the HDMI picture without the

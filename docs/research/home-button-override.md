@@ -107,6 +107,7 @@ published logs and code; the source is given per row):
 | `com.amazon.tv.launcher/.deeplink.activity.RecentDeepLinkActivityDI` | Recents (action `com.amazon.tv.action.NAVIGATE_TO_RECENTS`), a translucent task | [couch-tv#223](https://github.com/Seagey/couch-tv/issues/223) |
 | `com.amazon.tv.launcher/.deeplink.activity.DirectiveSearchResultsActivityDI` | Alexa voice search results | [firestick-fixer](https://github.com/Hornet34/firestick-fixer) docs |
 | `com.amazon.tv.launcher/.util.QuickSettingsProxyActivity` | Fire OS 14: started with `ACTION_ALL_APPS`, hands over to quick settings | [Fire OS 14](https://developer.amazon.com/docs/fire-tv/fire-os-14.html) |
+| `com.amazon.tv.launcher/.util.MenuNavigationHelperActivity` | answers the launcher's `amzn://com.amazon.tv.launcher/menuNavigation` deep links and hands over to `HomeActivity_vNext` on the tab they name | tv-inputs.md 9.3 (adb on a TCL Fire TV, Fire OS 8.1.8.6) |
 | `com.amazon.tv.settings.v2/.hud.HudActivity` (action `SHOW_HUD`) | long-press Home panel and the remote's Settings button on Fire OS 6, 7 and 8.1.1.6 or older; on the newer UI, the screen after a profile-switch PIN | [home-on-fire#7](https://github.com/toolicious/home-on-fire/issues/7), [dumbtv#217](https://github.com/humblemuzzu/dumbtv/pull/217) |
 | `com.amazon.tv.quicksettings.ui` (any window) | long-press Home panel on Fire OS 8.1.8.0 and later; an overlay window, not an activity | same |
 | `com.amazon.tv.settings.v2/.tv.*` (`device.DeviceActivity`, `preferences.PreferencesActivity`, `network.NetworkActivity`, `display_sounds.DisplayAndSoundsActivity`, `controllers_bluetooth_devices.ControllersAndBluetoothActivity`, `accessibility.AccessibilityActivity`, `applications.ApplicationsActivity`) | Settings sub-pages | dumbtv `FireSettings.java`, [Amazon developer forum](https://community.amazondeveloper.com/t/cannot-open-system-accessibility-settings-screen-programmatically-on-firetv/9422) |
@@ -130,8 +131,11 @@ them (6.4):
 - **Fire OS 8 draws its Apps screen and its Inputs view inside
   `HomeActivity_vNext`** (Compose UI); only the navigation bar's view ids
   (`nav-tab-apps*` against `nav-tab-movies_and_tv*`) tell them apart, readable
-  with `flagReportViewIds` (home-on-fire `HijackService.java`). The Inputs
-  view is opened with `com.amazon.tv.action.NAVIGATE_TO_INPUTS`.
+  with `flagReportViewIds` (home-on-fire `HijackService.java`). An app opens
+  the Inputs view with a VIEW of
+  `amzn://com.amazon.tv.launcher/menuNavigation?locationID=inputs_destination`
+  (tv-inputs.md 9.3); on Fire OS 8.1.8.6 the launcher ignores
+  `com.amazon.tv.action.NAVIGATE_TO_INPUTS`.
 
 ### 2.2 Settings on Fire OS
 
@@ -184,9 +188,9 @@ them (6.4):
   cannot switch inputs reliably
   ([dumbtv#63](https://github.com/humblemuzzu/dumbtv/issues/63),
   [Homestead#45](https://github.com/Sarg338/Homestead/pull/45)). The
-  supported routes are Amazon's own inputs view
-  (`com.amazon.tv.action.NAVIGATE_TO_INPUTS`, which opens inside the stock
-  home and is therefore a hand-over, 6.4) or a public `TvView` with
+  supported routes are Amazon's own inputs view (the launcher's Inputs deep
+  link, tv-inputs.md 9.3, which opens inside the stock home and is
+  therefore a hand-over, 6.4) or a public `TvView` with
   `TvContract.buildChannelUriForPassthroughInput(id)` inside Rozan
   ([tv-vibehack-firetv](https://github.com/pulgagr/tv-vibehack-firetv) README).
 - The Appstore's launcher entry opens Amazon home on Fire OS 8 and the Cube;
@@ -358,7 +362,10 @@ Everything above applies, plus:
   input goes `StartAmazonInputActivity` → `HomeActivity_vNext` briefly →
   `PassthroughPlayerActivity`
   ([home-on-fire#13](https://github.com/toolicious/home-on-fire/issues/13)).
-  The Input key opens `HomeActivity_vNext` on its inputs view.
+  The Input key opens `HomeActivity_vNext` on its inputs view. On a TCL
+  85Q550F with Fire OS 8.1.8.6 it does not: quick settings' global key
+  handler draws its own input list over the app in front, and the home
+  does not come to the front (tv-inputs.md 9.3).
 - Going Home from an HDMI input takes about 5 s because Live TV holds the
   display (dumbtv TROUBLESHOOTING, [#31](https://github.com/humblemuzzu/dumbtv/pull/31)).
 - Settings > Display & Sounds > Power On offers "Home" or "Last Input"
@@ -998,7 +1005,7 @@ Inputs, all of them events:
 - `O`: Rozan's Inputs button is about to open the TV's input picker
   (docs/research/tv-inputs.md, 12). One binder call from Rozan's UI process
   before the start, and a second one that takes it back if nothing started.
-  Fire OS 8 draws the inputs view that `NAVIGATE_TO_INPUTS` opens inside
+  Fire OS 8 draws the Inputs view that Rozan opens inside
   `HomeActivity_vNext` (2.1), so without `O` step 8 would replace it with
   Rozan.
 
@@ -1043,8 +1050,9 @@ For each `W(pkg, cls)`:
      `com.amazon.tv.inputpreference.service/.StartAmazonInputActivity` and
      `com.amazon.android.amazoninputswitch` (input switching),
      `com.amazon.tv.launcher/.navigation.NavigationActivity` (drawer to
-     Inputs) and `com.amazon.tv.launcher/.util.QuickSettingsProxyActivity`
-     (Fire OS 14);
+     Inputs), `com.amazon.tv.launcher/.util.MenuNavigationHelperActivity`
+     (the launcher's deep links, such as the Inputs view Rozan opens) and
+     `com.amazon.tv.launcher/.util.QuickSettingsProxyActivity` (Fire OS 14);
    - `keysSinceLast` contains `KEYCODE_TV_INPUT` (the Input key opens the
      stock home's inputs view) or `KEYCODE_PROFILE_SWITCH` (on Google TV the
      profile button shows the home and then the profile chooser);

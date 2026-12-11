@@ -305,6 +305,17 @@ class HomeRedirectorTest {
     }
 
     @Test
+    fun `the launcher's deep-link helper on the way to the inputs view keeps the hand-over`() {
+        fireOs()
+        show(rozan)
+        redirector.onRozanOpensPicker()
+
+        assertEquals(NOTHING, show(ActivityId(FIRE_LAUNCHER, "$FIRE_LAUNCHER.util.MenuNavigationHelperActivity")))
+        assertEquals(NOTHING, show(fireHome))
+        assertTrue(redirector.handoverHold)
+    }
+
+    @Test
     fun `picking an input in the view Rozan opened is left alone all the way`() {
         fireOs()
         show(rozan)

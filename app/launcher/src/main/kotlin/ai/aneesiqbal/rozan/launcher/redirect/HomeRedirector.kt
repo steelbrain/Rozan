@@ -177,9 +177,11 @@ class HomeRedirector(
     /**
      * `O`: Rozan is about to open the TV's input picker. If the stock home
      * comes to the front before any other activity, it is that picker, drawn
-     * inside the stock home (Fire OS 8 opens `NAVIGATE_TO_INPUTS` in
+     * inside the stock home (Fire OS 8 draws its Inputs tab in
      * `HomeActivity_vNext`), so step 7 holds it like a trampoline's. Ends when
-     * another activity comes to the front.
+     * another activity comes to the front; the launcher's
+     * `MenuNavigationHelperActivity`, which Rozan starts to open that tab, is
+     * a trampoline itself, so the hold survives it.
      */
     fun onRozanOpensPicker() {
         pickerFromRozan = true
@@ -247,6 +249,7 @@ class HomeRedirector(
                     "com.amazon.tv.inputpreference.service.StartAmazonInputActivity",
                 ),
                 ActivityId(FIRE_LAUNCHER, "$FIRE_LAUNCHER.navigation.NavigationActivity"),
+                ActivityId(FIRE_LAUNCHER, "$FIRE_LAUNCHER.util.MenuNavigationHelperActivity"),
                 ActivityId(FIRE_LAUNCHER, "$FIRE_LAUNCHER.util.QuickSettingsProxyActivity"),
             )
 

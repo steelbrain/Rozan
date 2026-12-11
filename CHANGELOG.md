@@ -13,6 +13,11 @@ All notable changes to this project are documented here. The format follows
   it expired 2 minutes later whatever was pressed. A code on screen also
   goes away when the receiver stops or restarts (when it is turned off or
   renamed); before, it could stay on screen with no way to remove it.
+- On Fire TV Edition TVs, the Inputs button now opens the Fire TV home's
+  Inputs screen. It sent an Amazon action that Fire OS 8.1.8.6 ignores, so
+  it showed the Fire TV home instead; it now sends the link the Fire TV home
+  answers, and the old action only where that link is missing. Tried on a
+  TCL 85Q550F with Fire OS 8.1.8.6; not yet on Fire OS 7 or other builds.
 - Translations. Japanese: the description of the Home button accessibility
   service said it reads the screen of the app in front; it now says, as in
   English, that it reads only which app is in front. Italian: the Inputs

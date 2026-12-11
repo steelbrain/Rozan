@@ -8,6 +8,12 @@ import kotlin.test.assertTrue
 class InputPickersTest {
     private val viewInputs = PickerQuery(InputPickers.ACTION_VIEW_INPUTS)
     private val fireTvEdition =
+        PickerQuery(
+            InputPickers.ACTION_VIEW,
+            packageName = InputPickers.FIRE_LAUNCHER,
+            data = InputPickers.FIRE_INPUTS_LINK,
+        )
+    private val fireTvEditionAction =
         PickerQuery(InputPickers.ACTION_FIRE_NAVIGATE_TO_INPUTS, packageName = InputPickers.FIRE_LAUNCHER)
     private val fireCube =
         PickerQuery(null, packageName = InputPickers.FIRE_INPUT_SERVICE, className = InputPickers.FIRE_INPUT_CHOOSER)
@@ -41,7 +47,10 @@ class InputPickersTest {
         system: Boolean = true,
     ) = PickerActivity(packageName, className, exported, permission, system)
 
-    private fun PickerActivity.target(action: String?) = PickerTarget(action, packageName, className)
+    private fun PickerActivity.target(
+        action: String?,
+        data: String? = null,
+    ) = PickerTarget(action, packageName, className, data)
 
     private val liveTv = activity("com.android.tv", "com.android.tv.SelectInputActivity")
     private val classicHome =
@@ -53,19 +62,26 @@ class InputPickersTest {
         val resolver = FakeResolver()
 
         assertEquals(emptyList(), InputPickers.find(resolver))
-        assertEquals(listOf(viewInputs, fireTvEdition, fireCube), resolver.asked, "every candidate, in order")
+        assertEquals(
+            listOf(viewInputs, fireTvEdition, fireTvEditionAction, fireCube),
+            resolver.asked,
+            "every candidate, in order",
+        )
     }
 
     @Test
     fun `the Live TV action comes first, then Fire TV Edition, then the Fire TV Cube`() {
-        val fireHome = activity(InputPickers.FIRE_LAUNCHER, "com.amazon.tv.launcher.ui.InputsActivity")
+        val fireHelper =
+            activity(InputPickers.FIRE_LAUNCHER, "com.amazon.tv.launcher.util.MenuNavigationHelperActivity")
+        val fireHome = activity(InputPickers.FIRE_LAUNCHER, "com.amazon.tv.launcher.ui.HomeActivity_vNext")
         val cube = activity(InputPickers.FIRE_INPUT_SERVICE, InputPickers.FIRE_INPUT_CHOOSER)
         val resolver =
             FakeResolver(
                 answers =
                     mapOf(
                         fireCube to listOf(cube),
-                        fireTvEdition to listOf(fireHome),
+                        fireTvEditionAction to listOf(fireHome),
+                        fireTvEdition to listOf(fireHelper),
                         viewInputs to listOf(liveTv),
                     ),
             )
@@ -73,6 +89,9 @@ class InputPickersTest {
         assertEquals(
             listOf(
                 liveTv.target(InputPickers.ACTION_VIEW_INPUTS),
+                // The deep link travels with its target: the helper opens the Inputs tab only with it.
+                fireHelper.target(InputPickers.ACTION_VIEW, InputPickers.FIRE_INPUTS_LINK),
+                // The older action, for launchers without the link's helper.
                 fireHome.target(InputPickers.ACTION_FIRE_NAVIGATE_TO_INPUTS),
                 cube.target(null),
             ),

@@ -62,7 +62,9 @@ on the device:
   NVIDIA Shield: they have no inputs, and Android gives apps on them no way
   to switch the TV's input.
 
-The Inputs button has not been tried on a real TV or a Fire TV yet.
+The Inputs button has been tried on one TV, a TCL Fire TV (Fire OS
+8.1.8.6), where it opens Fire OS's own Inputs screen. It has not been tried
+on an Android TV or Google TV set yet.
 
 ### Rozan's list
 
