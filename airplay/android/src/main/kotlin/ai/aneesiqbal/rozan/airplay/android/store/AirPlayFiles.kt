@@ -117,3 +117,9 @@ internal object AirPlayFiles {
         }
     }
 }
+
+/**
+ * Whether files can be written in [dir], creating it if it is missing. False when the app's data
+ * folder is not writable, as after a reinstall that left it owned by the removed copy (Android 11).
+ */
+internal fun canWriteIn(dir: File): Boolean = (dir.mkdirs() || dir.isDirectory) && dir.canWrite()

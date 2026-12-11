@@ -3,6 +3,7 @@ package ai.aneesiqbal.rozan.airplay.android
 import ai.aneesiqbal.rozan.airplay.DeviceNames
 import ai.aneesiqbal.rozan.airplay.android.store.AirPlayFiles
 import ai.aneesiqbal.rozan.airplay.android.store.CachedProperties
+import ai.aneesiqbal.rozan.airplay.android.store.canWriteIn
 import ai.aneesiqbal.rozan.airplay.android.store.openSharedProperties
 import android.content.Context
 
@@ -59,6 +60,16 @@ public class AirPlaySettings(
         set(value) = write(KEY_WAKE_ON_CONNECT, value.toString())
 
     /**
+     * Whether the AirPlay files (these settings, the receiver's identity and its status) can be
+     * saved. False when the app's data folder cannot be written, as after a reinstall that left it
+     * owned by the removed copy; the receiver cannot start then, and only reinstalling the app
+     * helps. Checked once per process, since only a reinstall (which ends the process) changes the
+     * answer; the check creates the AirPlay folder if it is missing.
+     */
+    public val canSave: Boolean
+        get() = canSave(appContext)
+
+    /**
      * Registers [listener]; it is called on the main thread after any setting
      * changes, in this process or another one.
      */
@@ -103,6 +114,11 @@ public class AirPlaySettings(
         const val KEY_WAKE_ON_CONNECT = "wake_on_connect"
 
         @Volatile private var shared: CachedProperties? = null
+
+        @Volatile private var savable: Boolean? = null
+
+        fun canSave(appContext: Context): Boolean =
+            savable ?: canWriteIn(AirPlayFiles.dir(appContext)).also { savable = it }
 
         /** The settings of this process: one in-memory copy for every instance. */
         fun store(appContext: Context): CachedProperties =

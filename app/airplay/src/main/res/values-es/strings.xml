@@ -14,6 +14,7 @@
     <string name="status_failed">No se pudo anunciar en la red. Se reintentará cuando cambie la red.</string>
     <string name="status_port_in_use">Otra aplicación está usando el puerto %1$d, así que los dispositivos Apple no pueden conectarse. Cierra esa aplicación y vuelve a esta pantalla.</string>
     <string name="status_start_failed">No se pudo iniciar el receptor. Vuelve a esta pantalla para intentarlo de nuevo.</string>
+    <string name="status_cannot_save">Esta aplicación no puede guardar sus archivos en este dispositivo, así que el receptor no puede iniciarse. Desinstala Rozan AirPlay y vuelve a instalarla.</string>
     <string name="overlay_title">Mostrar sobre otras aplicaciones</string>
     <string name="overlay_granted">Permitido. El código aparece sobre cualquier aplicación y la duplicación de pantalla ocupa toda la pantalla.</string>
     <string name="overlay_missing">No permitido. El código y la duplicación de pantalla solo aparecen mientras esta aplicación está abierta. Para permitirlo, ejecuta esto en un ordenador con adb:</string>

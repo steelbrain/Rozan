@@ -14,6 +14,7 @@
     <string name="status_failed">无法在网络上发布。网络变化时会重试。</string>
     <string name="status_port_in_use">端口 %1$d 正被其他应用占用，因此 Apple 设备无法连接。请关闭该应用，然后返回此界面。</string>
     <string name="status_start_failed">接收器无法启动。返回此界面即可重试。</string>
+    <string name="status_cannot_save">此应用无法在此设备上保存文件，因此接收器无法启动。请卸载 Rozan AirPlay，然后重新安装。</string>
     <string name="overlay_title">显示在其他应用的上层</string>
     <string name="overlay_granted">允许。代码会显示在任何应用的上层，屏幕镜像会占据整个屏幕。</string>
     <string name="overlay_missing">不允许。代码和屏幕镜像仅在此应用打开时显示。如需允许，请在装有 adb 的电脑上运行以下命令：</string>

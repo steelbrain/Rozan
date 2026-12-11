@@ -73,6 +73,10 @@ are installed, Rozan's AirPlay settings start with a warning in yellow, "A
 separate Rozan AirPlay app is installed", that says so. Selecting it opens
 Android's uninstall confirmation for Rozan AirPlay.
 
+If Rozan cannot save its files, a warning, "AirPlay can't start", says to
+uninstall Rozan and install it again ([Known issues](#known-issues)). It
+comes first in the AirPlay settings, above any other warning.
+
 ![The screen the AirPlay tile opens, titled AirPlay: Enable AirPlay focused and on, Receiver name "Bilberry Melon Guava Lemon", Wake TV when someone connects on, the note that a PIN appears for every new connection, and Show over other apps reading Allowed](images/airplay-settings.png)
 
 | In Rozan | In Rozan AirPlay | Default | What it does |
@@ -134,6 +138,9 @@ receiver:
   such an app: only one of the two can receive on a device, so turn AirPlay
   off in one of them.
 - "Off": "AirPlay receiver" is off.
+- "This app cannot save its files on this device, so the receiver cannot
+  start. Uninstall Rozan AirPlay, then install it again." See
+  [Known issues](#known-issues).
 
 ## NVIDIA Shield
 
@@ -160,7 +167,6 @@ tried; [INTEROP.md](INTEROP.md#results) has the details.
 - On a Fire OS 8 TV, uninstalling Rozan and installing it again straight
   away once left Rozan's data folder owned by the copy that was removed.
   Rozan could then save nothing, and the receiver crashed over and over.
-  It now stays off instead, and `adb logcat -s AirPlayService` says
-  "cannot store the receiver identity". Turning the Home button redirect
-  off ([INSTALL.md](INSTALL.md#turn-the-redirect-off-with-adb)), then
-  uninstalling and installing again, fixed it.
+  It now stays off instead, the AirPlay settings show "AirPlay can't
+  start", and `adb logcat -s AirPlayService` says "cannot store the
+  receiver identity". Uninstalling Rozan and installing it again fixed it.

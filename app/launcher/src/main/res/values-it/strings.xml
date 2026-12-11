@@ -45,6 +45,8 @@
     <string name="settings_airplay_pin_hint">Per ogni nuova connessione compare un PIN su questo schermo.</string>
     <string name="settings_airplay_app_installed">È installata un\'app Rozan AirPlay separata</string>
     <string name="settings_airplay_app_installed_summary">Non ti serve. Rozan ha AirPlay integrato, che funziona senza l\'app separata. Finché sono installate entrambe, solo una delle due può ricevere. Seleziona per disinstallare l\'app Rozan AirPlay.</string>
+    <string name="settings_airplay_cannot_save">Impossibile avviare AirPlay</string>
+    <string name="settings_airplay_cannot_save_summary">Rozan non riesce a salvare i suoi file su questo dispositivo. Disinstalla Rozan, poi installalo di nuovo.</string>
     <string name="settings_overlay">Mostra sopra altre app</string>
     <string name="settings_overlay_allowed">Autorizzata</string>
     <string name="settings_overlay_not_allowed">Non autorizzata</string>

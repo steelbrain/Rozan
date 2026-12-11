@@ -107,10 +107,15 @@ class MainActivity :
         val running = enabled && current.running
         val advertising = if (running) current.advertising else ReceiverStatus.Advertising.OFF
         statusLine.text =
-            when (if (running) current.failure else null) {
-                ReceiverStatus.Failure.PORT_IN_USE -> getString(R.string.status_port_in_use, current.port)
-                ReceiverStatus.Failure.START_FAILED -> getString(R.string.status_start_failed)
-                null -> getString(advertisingText(advertising))
+            if (!settings.canSave) {
+                // The receiver cannot report this itself: its status file is in the folder it cannot write.
+                getString(R.string.status_cannot_save)
+            } else {
+                when (if (running) current.failure else null) {
+                    ReceiverStatus.Failure.PORT_IN_USE -> getString(R.string.status_port_in_use, current.port)
+                    ReceiverStatus.Failure.START_FAILED -> getString(R.string.status_start_failed)
+                    null -> getString(advertisingText(advertising))
+                }
             }
         val visible = advertising == ReceiverStatus.Advertising.ADVERTISING
         statusLine.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.dot, 0, 0, 0)

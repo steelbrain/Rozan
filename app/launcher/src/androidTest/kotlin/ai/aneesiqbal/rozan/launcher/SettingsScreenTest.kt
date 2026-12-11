@@ -120,9 +120,11 @@ class SettingsScreenTest {
                 fun warning(standaloneApp: String): SettingsWarningView {
                     val list = LinearLayout(activity)
                     AirPlaySection(activity, SettingsList(list), withHeader = false, standaloneApp = standaloneApp)
-                    val first = list.getChildAt(0)
-                    assertTrue("the warning comes first", first is SettingsWarningView)
-                    return first as SettingsWarningView
+                    val warnings = list.children.filterIsInstance<SettingsWarningView>().toList()
+                    assertTrue("the warnings come first", warnings.all { list.indexOfChild(it) < warnings.size })
+                    val cannotSave = warnings.single { it.title.toString() == CANNOT_SAVE_WARNING }
+                    assertFalse("no storage warning while the files can be saved", cannotSave.isVisible)
+                    return warnings.single { it.title.toString() == STANDALONE_WARNING }
                 }
                 val installed = warning(activity.packageName)
                 assertTrue("shown while installed", installed.isVisible)
@@ -312,6 +314,7 @@ class SettingsScreenTest {
 
     private companion object {
         const val STANDALONE_WARNING = "A separate Rozan AirPlay app is installed"
+        const val CANNOT_SAVE_WARNING = "AirPlay can't start"
         const val TIMEOUT = 5_000L
     }
 }

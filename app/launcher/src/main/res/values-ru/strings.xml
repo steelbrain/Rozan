@@ -45,6 +45,8 @@
     <string name="settings_airplay_pin_hint">При каждом новом подключении на этом экране появляется PIN-код.</string>
     <string name="settings_airplay_app_installed">Установлено отдельное приложение Rozan AirPlay</string>
     <string name="settings_airplay_app_installed_summary">Оно не нужно. В Rozan уже встроен AirPlay, и он работает без отдельного приложения. Пока установлены оба, принимать может только одно из них. Выберите, чтобы удалить приложение Rozan AirPlay.</string>
+    <string name="settings_airplay_cannot_save">AirPlay не может запуститься</string>
+    <string name="settings_airplay_cannot_save_summary">Rozan не может сохранять свои файлы на этом устройстве. Удалите Rozan и установите его заново.</string>
     <string name="settings_overlay">Поверх других приложений</string>
     <string name="settings_overlay_allowed">Разрешено</string>
     <string name="settings_overlay_not_allowed">Запрещено</string>

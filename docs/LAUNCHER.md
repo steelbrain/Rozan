@@ -227,7 +227,10 @@ requests for updates.
   says that the app is not needed, that Rozan's built-in AirPlay works
   without it, and that only one of the two can receive while both are
   installed. Selecting it opens Android's uninstall confirmation for Rozan
-  AirPlay.
+  AirPlay. If Rozan cannot save its files, a warning, "AirPlay can't
+  start", says to uninstall Rozan and install it again
+  ([AIRPLAY.md](AIRPLAY.md#known-issues)). It comes first, above the other
+  one.
 - About: "Version", "License" (MIT), "Source code" with the address of
   Rozan's repository, "Open-source notices" and "Backdrop photos".
   "Open-source notices" lists the libraries Rozan includes, each with its

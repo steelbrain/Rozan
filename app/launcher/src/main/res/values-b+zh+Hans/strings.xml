@@ -45,6 +45,8 @@
     <string name="settings_airplay_pin_hint">每次有新连接时，此屏幕上都会显示 PIN 码。</string>
     <string name="settings_airplay_app_installed">已安装单独的 Rozan AirPlay 应用</string>
     <string name="settings_airplay_app_installed_summary">您不需要它。Rozan 已内置 AirPlay，无需这个单独的应用即可使用。两者都安装时，只有其中一个能接收。选择即可卸载 Rozan AirPlay 应用。</string>
+    <string name="settings_airplay_cannot_save">AirPlay 无法启动</string>
+    <string name="settings_airplay_cannot_save_summary">Rozan 无法在此设备上保存文件。请卸载 Rozan，然后重新安装。</string>
     <string name="settings_overlay">显示在其他应用的上层</string>
     <string name="settings_overlay_allowed">允许</string>
     <string name="settings_overlay_not_allowed">不允许</string>

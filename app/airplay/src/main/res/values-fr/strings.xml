@@ -14,6 +14,7 @@
     <string name="status_failed">Impossible d\'annoncer le récepteur sur le réseau. Nouvel essai quand le réseau change.</string>
     <string name="status_port_in_use">Le port %1$d est utilisé par une autre appli, les appareils Apple ne peuvent donc pas se connecter. Fermez cette appli et revenez sur cet écran.</string>
     <string name="status_start_failed">Le récepteur n\'a pas pu démarrer. Revenez sur cet écran pour réessayer.</string>
+    <string name="status_cannot_save">Cette appli ne peut pas enregistrer ses fichiers sur cet appareil, le récepteur ne peut donc pas démarrer. Désinstallez Rozan AirPlay, puis réinstallez-la.</string>
     <string name="overlay_title">Superposer aux autres applications</string>
     <string name="overlay_granted">Autorisé. Le code s\'affiche par-dessus toutes les applis et la recopie de l\'écran occupe tout l\'écran.</string>
     <string name="overlay_missing">Non autorisé. Le code et la recopie de l\'écran ne s\'affichent que lorsque cette appli est ouverte. Pour l\'autoriser, exécutez ceci sur un ordinateur avec adb\u00A0:</string>

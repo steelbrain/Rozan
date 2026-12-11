@@ -28,6 +28,9 @@ internal const val STANDALONE_AIRPLAY_PACKAGE = "ai.aneesiqbal.rozan.airplay"
  * ([ai.aneesiqbal.rozan.launcher.AirPlaySettingsActivity]). The owning screen calls [start] and
  * [stop] from its own `onStart` and `onStop`.
  *
+ * While the app cannot save its AirPlay files ([AirPlaySettings.canSave]), the section starts with
+ * a warning that AirPlay cannot start and that reinstalling Rozan fixes it.
+ *
  * While [standaloneApp] (Rozan AirPlay) is installed too, the section starts with a warning that it
  * is not needed: Rozan has the receiver built in, and only one of the two can receive at a time.
  * Selecting the warning opens the system's uninstall confirmation for that app. It follows installs
@@ -54,6 +57,9 @@ internal class AirPlaySection(
 
     init {
         if (withHeader) items.header(R.string.settings_section_airplay)
+        val cannotSaveRow =
+            items.warning(R.string.settings_airplay_cannot_save, R.string.settings_airplay_cannot_save_summary)
+        cannotSaveRow.isVisible = !airPlay.canSave
         standaloneRow =
             items.warning(R.string.settings_airplay_app_installed, R.string.settings_airplay_app_installed_summary)
         standaloneRow.setOnClickListener { SystemIntents.startFirst(context, SystemIntents.uninstall(standaloneApp)) }

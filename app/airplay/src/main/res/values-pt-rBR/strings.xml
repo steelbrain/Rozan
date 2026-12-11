@@ -14,6 +14,7 @@
     <string name="status_failed">Não foi possível anunciar na rede. Tenta de novo quando a rede mudar.</string>
     <string name="status_port_in_use">A porta %1$d está sendo usada por outro app, então os dispositivos Apple não conseguem se conectar. Feche esse app e volte a esta tela.</string>
     <string name="status_start_failed">Não foi possível iniciar o receptor. Volte a esta tela para tentar de novo.</string>
+    <string name="status_cannot_save">Este app não consegue salvar os arquivos dele neste dispositivo, então o receptor não consegue iniciar. Desinstale o Rozan AirPlay e instale de novo.</string>
     <string name="overlay_title">Sobrepor a outros apps</string>
     <string name="overlay_granted">Permitido. O código aparece sobre qualquer app e o espelhamento de tela ocupa a tela inteira.</string>
     <string name="overlay_missing">Não permitido. O código e o espelhamento de tela só aparecem enquanto este app está aberto. Para permitir, execute isto em um computador com adb:</string>

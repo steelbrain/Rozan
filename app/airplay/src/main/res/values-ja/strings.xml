@@ -14,6 +14,7 @@
     <string name="status_failed">ネットワークで公開できませんでした。ネットワークが変わると再試行します。</string>
     <string name="status_port_in_use">ポート %1$d が別のアプリで使用されているため、Apple デバイスから接続できません。そのアプリを閉じてから、この画面に戻ってください。</string>
     <string name="status_start_failed">レシーバーを起動できませんでした。この画面に戻ると再試行します。</string>
+    <string name="status_cannot_save">このアプリはこのデバイスにファイルを保存できないため、レシーバーを起動できません。Rozan AirPlay をアンインストールしてから、もう一度インストールしてください。</string>
     <string name="overlay_title">他のアプリの上に重ねて表示</string>
     <string name="overlay_granted">許可済み。コードはどのアプリの上にも表示され、画面ミラーリングは画面全体に表示されます。</string>
     <string name="overlay_missing">許可されていません。コードと画面ミラーリングはこのアプリを開いている間のみ表示されます。許可するには、adb を使用できるパソコンで次のコマンドを実行してください。</string>
