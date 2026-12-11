@@ -422,14 +422,14 @@ CRLF
 |---|---|---|
 | `CSeq` | `0`, `1`, ... | RTSP sequence number. Must be echoed. Present on all RTSP/1.0 requests from AirPlay senders. A non-negative decimal integer. It restarts at 0 or 1 on each new connection |
 | `X-Apple-ProtocolVersion` | `1` | Informational |
-| `User-Agent` | `AirPlay/<ver>`, e.g. `AirPlay/380.10.1`, `AirPlay/980.67.2` (iOS 27) | Sender's AirPlay version. Informational; the old Windows sender AirMyPC can be told apart by it |
-| `DACP-ID` | `ADA239F4521B1802` | 64-bit hex id of the sender's DACP remote-control service (`iTunes_Ctrl_<DACP-ID>` on `_dacp._tcp`). Music 1.7 sends it on every request of the classic flow; Rozan uses it to key the classic Digest code (02 §6.4), since that flow has no `deviceID` |
+| `User-Agent` | `AirPlay/<ver>`, e.g. `AirPlay/380.10.1`, `AirPlay/980.67.2` (iOS 27), `AirPlay/1005.13.5` (macOS 27.2.1) | Sender's AirPlay version. Informational; the old Windows sender AirMyPC can be told apart by it |
+| `DACP-ID` | `ADA239F4521B1802` | 64-bit hex id of the sender's DACP remote-control service (`iTunes_Ctrl_<DACP-ID>` on `_dacp._tcp`). Music 1.7 sends it on every request of the classic flow, and macOS 27.2.1 mirroring on every request from the first `GET /info` on, with `Active-Remote`; Rozan uses it to key the classic Digest code (02 §6.4), since that flow has no `deviceID` |
 | `Client-Instance` | `F7C2CDC26FC71581` | Music 1.7 and iTunes: the same value as `DACP-ID` [MUSIC][NTO]. Informational |
 | `Active-Remote` | `753030410` | Decimal token to send back in DACP remote-control requests. Optional |
 | `Content-Type` | see §3.5 | |
 | `Content-Length` | | |
 | `Connection` | `close` (seen on the first `GET /info`), `keep-alive` | Close after replying when it is `close` |
-| `X-Apple-Client-Name` | `Living Room iPad` | **UNVERIFIED:** seen from third-party senders on `/pair-pin-start` to OS-27 Apple receivers. Apple senders probably send it too. Show it on the code screen when present |
+| `X-Apple-Client-Name` | `Living Room iPad` | **UNVERIFIED:** seen from third-party senders on `/pair-pin-start` to OS-27 Apple receivers. macOS 27.2.1 mirroring does not send it: a capture on the receiver showed only `CSeq`, `DACP-ID`, `Active-Remote` and `User-Agent` on `/pair-pin-start`, and those plus `X-Apple-ProtocolVersion` and the body headers on `GET /info`, whose body was `{"qualifier": ["txtAirPlay"]}`. A Mac's name first arrives in the session SETUP `name` (§6.8), after the code. iOS is unknown. Show it on the code screen when present |
 | `X-Apple-Device-ID`, `X-Apple-Session-ID` | `0xa4d1d2800b68`, UUID | Only on HTTP/1.1 video/photo requests (§6.20) |
 | `X-Apple-HKP` | `3`, `4` | HomeKit pairing only (`3` normal, `4` transient). Not sent to this profile (02 §7) |
 | `Authorization` | `Digest username="...", realm="raop", nonce="...", uri="...", response="..."` | Mode D, on the SETUP retry (02 §6). Classic RAOP: on the ANNOUNCE retry, with `username="iTunes"` (02 §6.4) |
@@ -1344,8 +1344,8 @@ any ──auth/pairing failure──► reply 470/401, count failure (02 §9)
 3. Whether any sender checks the `Server` header, and whether
    `Content-Length: 0` on every empty reply is accepted by all senders. A
    device test would confirm both.
-4. `X-Apple-Client-Name` on `/pair-pin-start` from Apple senders. A capture
-   would confirm it.
+4. `X-Apple-Client-Name` on `/pair-pin-start` from iOS senders. A capture
+   would confirm it. macOS 27.2.1 does not send it (§3.3).
 5. The minimal mandatory `/info` key set, and that `displays` is required
    for mirroring. Confirm by removing keys one at a time.
 6. The request order of an audio-only Music session on iOS 18/26, and

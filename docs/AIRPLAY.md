@@ -25,8 +25,9 @@ player's, are not supported.
    the TV. For audio only, pick it under Music's AirPlay button instead.
    The TV is listed under its [receiver name](#receiver-name).
 2. The TV shows "AirPlay to" and its name, then "*sender* wants to AirPlay.
-   Enter this code on your device." and a code. The code appears over
-   whatever app is on screen if Rozan may
+   Enter this code on your device." and a code. A Mac doesn't tell the TV
+   its name until after the code, so for a Mac the prompt says "A device".
+   The code appears over whatever app is on screen if Rozan may
    [show over other apps](#show-over-other-apps).
 3. Type the code on the Mac or iPhone. Music on a Mac asks for it only when
    a track starts, as an AirPlay password.

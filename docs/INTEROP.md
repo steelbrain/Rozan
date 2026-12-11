@@ -80,7 +80,7 @@ fails, note the time, what the sender showed (a screenshot helps), and keep
 
 | # | Do | Expect |
 | --- | --- | --- |
-| 3 | Pick the receiver for screen mirroring. | The TV shows "*sender* wants to AirPlay. Enter this code on your device." and four digits. The sender asks for a code. |
+| 3 | Pick the receiver for screen mirroring. | The TV shows "*sender* wants to AirPlay. Enter this code on your device." and four digits; *sender* is "A device" for a Mac, which doesn't send its name before the code. The sender asks for a code. |
 | 4 | Enter the code. | Mirroring starts and fills the screen (letterboxed if the aspect ratio differs). Sound from the sender plays on the TV. |
 | 5 | Stop mirroring on the sender. | The TV goes back to what it showed before. |
 | 6 | Mirror again straight away. | The sender asks for a code again, and the TV shows a new one. If the sender connects without a code, or shows an error, note which. |

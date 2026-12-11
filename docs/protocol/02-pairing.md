@@ -266,7 +266,8 @@ The request has no body. Receiver actions:
    sender IP, with a 120 s expiry. The sender continues on a **new TCP
    connection**, so the code must not be tied to this connection.
 3. Show it on the TV ("AirPlay code: 0042"). Add the sender name if
-   `X-Apple-Client-Name` is present (UNVERIFIED that Apple senders send it).
+   `X-Apple-Client-Name` is present. macOS 27.2.1 does not send it, so a
+   Mac's prompt names no sender (01 §3.3); iOS is unknown.
 4. Reply `200 OK` with no body.
 
 The sender then shows a prompt and, once the user types the code, sends
@@ -1132,7 +1133,8 @@ response = MD5(HA1 ":" nonce ":" HA2)                           = 6ad5bb05dc6cc7
    mismatched signature on a device.
 6. That Android's Conscrypt accepts a 16-byte GCM IV (§2.1). Run a unit test
    on Android API 25 and 34.
-7. `X-Apple-Client-Name` on `pair-pin-start` from Apple senders (§5.1).
+7. `X-Apple-Client-Name` on `pair-pin-start` from iOS senders (§5.1).
+   macOS 27.2.1 does not send it.
 8. Mode D+: whether bit 27 = 1 with `pw=true` and `sf=0x84` (password
    without the PIN bit) makes senders do transient `/pair-setup` +
    `pair-verify` (giving ECDH-bound media keys) and then accept the Digest
