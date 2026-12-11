@@ -157,3 +157,10 @@ tried; [INTEROP.md](INTEROP.md#results) has the details.
 
 - After a session ends, an iPhone shows "Unable to connect" for about two
   minutes before it asks for a new code.
+- On a Fire OS 8 TV, uninstalling Rozan and installing it again straight
+  away once left Rozan's data folder owned by the copy that was removed.
+  Rozan could then save nothing, and the receiver crashed over and over.
+  It now stays off instead, and `adb logcat -s AirPlayService` says
+  "cannot store the receiver identity". Turning the Home button redirect
+  off ([INSTALL.md](INSTALL.md#turn-the-redirect-off-with-adb)), then
+  uninstalling and installing again, fixed it.

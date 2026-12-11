@@ -37,11 +37,12 @@ import java.net.BindException
  * It owns one `AirPlayReceiver`, built from [AirPlaySettings], this install's
  * identity and the display, with FairPlay from `:airplay:fairplay` and its
  * diagnostics in Logcat, and restarts it when the name changes. If the
- * receiver cannot start (the control port is taken by another app), the
- * service keeps running, reports why in [ReceiverStatus], and tries again
- * whenever an app calls [start]. While "wake on connect" is on it holds the
- * locks that keep the device reachable with the screen off. It stops itself
- * when the receiver is disabled.
+ * receiver cannot start (the control port is taken by another app, or the
+ * app's data folder cannot be written), the service keeps running, reports
+ * why in [ReceiverStatus] where it can (the status file is in that folder),
+ * and tries again whenever an app calls [start]. While "wake on connect" is
+ * on it holds the locks that keep the device reachable with the screen off.
+ * It stops itself when the receiver is disabled.
  */
 public class ReceiverService :
     Service(),
@@ -157,7 +158,25 @@ public class ReceiverService :
     @Suppress("TooGenericExceptionCaught")
     private fun restartReceiver(name: String) {
         stopReceiver()
-        val id = identity ?: IdentityStore(AirPlayFiles.file(this, AirPlayFiles.IDENTITY)).loadOrCreate()
+        val id =
+            try {
+                identity ?: IdentityStore(AirPlayFiles.file(this, AirPlayFiles.IDENTITY)).loadOrCreate()
+            } catch (e: IOException) {
+                // The app's data folder cannot be written: Android 11 can leave it owned by the uid
+                // of an earlier install. The status file is in the same folder, so the apps may not
+                // hear of this either.
+                Log.e(TAG, "cannot store the receiver identity", e)
+                ReceiverStatus.update(this) {
+                    ReceiverStatus.Snapshot(
+                        running = true,
+                        advertising = ReceiverStatus.Advertising.NOT_PUBLISHED,
+                        receiverName = name,
+                        deviceId = null,
+                        failure = ReceiverStatus.Failure.START_FAILED,
+                    )
+                }
+                return
+            }
         identity = id
         val config = ReceiverConfig(name, id.deviceId, id.identitySeed, currentDisplay())
         val next = AirPlayReceiver(config, runtime.platform, FairPlayAdapter.FACTORY, LogcatReceiverLog)

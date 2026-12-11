@@ -132,6 +132,23 @@ class CachedPropertiesTest {
     }
 
     @Test
+    fun getOrCreateThatCannotWriteReportsItAndKeepsTheValueInMemory() {
+        // The settings directory cannot be created: a file is in its place.
+        val blocked = File(temp.root, "blocked")
+        blocked.writeText("")
+        val store =
+            CachedProperties(PropertiesFile(File(blocked, "settings.properties")), writer, { true }) {
+                failures += it
+            }
+        assertEquals("Fig", store.getOrCreate("name", "Fig"))
+        assertEquals(1, failures.size)
+        assertEquals("kept for this process", "Fig", store.getOrCreate("name", "Plum"))
+        assertEquals("Fig", store.get("name"))
+        assertEquals("no second attempt", 1, failures.size)
+        assertFalse(File(blocked, "settings.properties").exists())
+    }
+
+    @Test
     fun aFailedWriteIsReportedAndKeepsTheValueInMemory() {
         // The settings directory cannot be created: a file is in its place.
         val blocked = File(temp.root, "blocked")

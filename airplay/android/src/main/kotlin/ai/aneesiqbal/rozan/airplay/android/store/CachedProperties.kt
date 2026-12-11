@@ -75,20 +75,25 @@ internal class CachedProperties(
     /**
      * Returns the stored value of [key]; when there is none, stores [initial] first. The check and the
      * write happen under the file lock, so processes asking at once agree on one value. Touches the disk
-     * only when [key] is not set yet.
+     * only when [key] is not set yet. A write that fails is reported to [onWriteFailed], and the value
+     * stays in memory for this process, as in [set].
      */
     fun getOrCreate(
         key: String,
         initial: String,
     ): String {
         get(key)?.let { return it }
-        var result = ""
+        var result = initial
         synchronized(commitLock) {
-            file.update { properties ->
-                val stored = properties.getProperty(key)
-                result = stored ?: initial
-                if (stored == null) properties.setProperty(key, result)
-                stored == null
+            try {
+                file.update { properties ->
+                    val stored = properties.getProperty(key)
+                    result = stored ?: initial
+                    if (stored == null) properties.setProperty(key, result)
+                    stored == null
+                }
+            } catch (e: IOException) {
+                onWriteFailed(e)
             }
             synchronized(lock) { loadedLocked().setProperty(key, result) }
         }

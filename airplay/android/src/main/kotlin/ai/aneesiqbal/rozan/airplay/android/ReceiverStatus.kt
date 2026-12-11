@@ -5,6 +5,8 @@ import ai.aneesiqbal.rozan.airplay.android.store.PropertiesFile
 import android.app.ActivityManager
 import android.content.Context
 import android.os.Process
+import android.util.Log
+import java.io.IOException
 import java.util.Properties
 
 /**
@@ -104,6 +106,7 @@ public class ReceiverStatus(
     }
 
     internal companion object {
+        private const val TAG = "AirPlayStatus"
         private const val KEY_RUNNING = "running"
         private const val KEY_ADVERTISING = "advertising"
         private const val KEY_NAME = "name"
@@ -116,17 +119,26 @@ public class ReceiverStatus(
         private val STOPPED =
             Snapshot(running = false, advertising = Advertising.OFF, receiverName = null, deviceId = null)
 
-        /** Applies [transform] to the stored status, from the receiver process. */
+        /**
+         * Applies [transform] to the stored status, from the receiver process. A status that cannot be
+         * written (the app's data folder is not writable) is logged, not thrown: the status informs the
+         * apps' screens and the updater's in-use check, and the receiver must not die over it. While this
+         * process lives, readers then see the last status that was written.
+         */
         fun update(
             context: Context,
             transform: (Snapshot) -> Snapshot,
         ) {
-            PropertiesFile(AirPlayFiles.file(context, AirPlayFiles.STATUS)).update { properties ->
-                val before = read(properties)
-                val after = transform(before)
-                val changed = after != before || properties.getProperty(KEY_PID) != Process.myPid().toString()
-                if (changed) store(properties, after)
-                changed
+            try {
+                PropertiesFile(AirPlayFiles.file(context, AirPlayFiles.STATUS)).update { properties ->
+                    val before = read(properties)
+                    val after = transform(before)
+                    val changed = after != before || properties.getProperty(KEY_PID) != Process.myPid().toString()
+                    if (changed) store(properties, after)
+                    changed
+                }
+            } catch (e: IOException) {
+                Log.e(TAG, "cannot write the receiver status", e)
             }
         }
 

@@ -13,6 +13,12 @@ All notable changes to this project are documented here. The format follows
   it expired 2 minutes later whatever was pressed. A code on screen also
   goes away when the receiver stops or restarts (when it is turned off or
   renamed); before, it could stay on screen with no way to remove it.
+- Rozan and Rozan AirPlay no longer crash when they cannot write their
+  data folder, which a Fire OS 8 TV left owned by the removed copy after an
+  uninstall and an immediate reinstall. The AirPlay receiver crashed and
+  restarted over and over, and the AirPlay settings screen crashed on
+  opening. Now the receiver stays off and says why in the log
+  (Known issues in docs/AIRPLAY.md).
 - On Fire TV Edition TVs, the Inputs button now opens the Fire TV home's
   Inputs screen. It sent an Amazon action that Fire OS 8.1.8.6 ignores, so
   it showed the Fire TV home instead; it now sends the link the Fire TV home
