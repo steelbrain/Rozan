@@ -9,21 +9,28 @@ import ai.aneesiqbal.rozan.airplay.receiver.ClientInfo
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
+import android.os.Build
 import android.util.Log
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
+import android.window.OnBackInvokedDispatcher
+import androidx.annotation.RequiresApi
 
 /**
  * Shows the pairing PIN. With the overlay permission it is a window over
  * whatever app is in front; without it, or when the screen has to be turned on
  * for it, [PinActivity] (without the permission Android only lets it come to
- * the front when this app is already in front, or on API 28). Main thread only.
+ * the front when this app is already in front, or on API 28). Back on the
+ * overlay calls [onBack], which withdraws the code, as Back on [PinActivity]
+ * does. Main thread only.
  */
 internal class PinPresenter(
     private val context: Context,
     private val settings: AirPlaySettings,
+    private val onBack: () -> Unit,
 ) {
     private val windowManager: WindowManager = context.getSystemService(WindowManager::class.java)
     private var overlay: View? = null
@@ -59,16 +66,17 @@ internal class PinPresenter(
         // The application context was localized when the process started; the PIN uses the current language.
         val view = LayoutInflater.from(AppLanguage.wrap(context)).inflate(R.layout.airplay_pin, null)
         PinViews.bind(view, pin, client, settings.deviceName)
+        // No view in the window takes focus, so every key is unhandled and comes here.
+        view.addOnUnhandledKeyEventListener { _, event -> onKey(event) }
         val params =
             WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                // Not focusable: remote keys keep going to the app underneath. Touchable on purpose:
-                // non-touchable windows are left out of the accessibility tree, and screen readers
-                // must be able to read the code out.
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+                // Focusable, so remote keys come to the code rather than to the app it covers: Back must
+                // reach it. Touchable on purpose: non-touchable windows are left out of the accessibility
+                // tree, and screen readers must be able to read the code out.
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
                     WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT,
             )
@@ -76,6 +84,7 @@ internal class PinPresenter(
         return try {
             windowManager.addView(view, params)
             overlay = view
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) takeBack(view)
             PinViews.fadeIn(view)
             true
         } catch (e: WindowManager.BadTokenException) {
@@ -84,6 +93,26 @@ internal class PinPresenter(
         } catch (e: SecurityException) {
             Log.w(TAG, "overlay permission revoked; falling back to an activity", e)
             false
+        }
+    }
+
+    /** Back (and what falls back to it, such as a gamepad's B) withdraws the code once released. */
+    private fun onKey(event: KeyEvent): Boolean {
+        if (event.keyCode != KeyEvent.KEYCODE_BACK) return false
+        if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) onBack()
+        return true
+    }
+
+    /**
+     * In an app opted in to predictive back (the launcher is), Android 13 and later give Back to the
+     * window's OnBackInvokedCallback rather than to [onKey], and a window without one may get no Back
+     * at all. Without the opt-in Android refuses the callback and Back stays a key. [onBack] removes
+     * the window at once, which drops its callbacks and the rest of the key, so Back acts once.
+     */
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun takeBack(view: View) {
+        view.findOnBackInvokedDispatcher()?.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) {
+            onBack()
         }
     }
 

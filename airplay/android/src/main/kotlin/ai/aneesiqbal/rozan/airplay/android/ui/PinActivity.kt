@@ -4,7 +4,6 @@ import ai.aneesiqbal.rozan.airplay.android.AirPlayRuntime
 import ai.aneesiqbal.rozan.airplay.android.AppLanguage
 import ai.aneesiqbal.rozan.airplay.android.R
 import ai.aneesiqbal.rozan.airplay.android.session.SessionState
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -14,10 +13,11 @@ import android.view.WindowManager
  * The PIN as a screen: when the overlay permission is missing, and when the
  * screen is off and "wake on connect" turns it on for the PIN (an activity
  * with `setTurnScreenOn` wakes the device; an overlay window cannot). Shows
- * the current prompt from [SessionState] and finishes when it ends.
+ * the current prompt from [SessionState] and finishes when it ends. Back
+ * withdraws the code.
  */
 internal class PinActivity :
-    Activity(),
+    EndOnBackActivity(),
     SessionState.Listener {
     private lateinit var runtime: AirPlayRuntime
 

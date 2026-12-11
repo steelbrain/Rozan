@@ -62,6 +62,18 @@ class DigestTest {
     }
 
     @Test
+    fun `a withdrawn code finishes cancelled and the answer to it is challenged with a new code`() {
+        val connection = service.openConnection(sender)
+        val nonce = connection.challenge()
+        val code = display.lastCode
+        service.cancelPrompts()
+        assertEquals(listOf(PinResult.CANCELLED), display.results)
+        assertIs<SetupAuthorization.Challenge>(connection.setup(DigestClient.authorization(code, nonce, uri)))
+        assertFalse(connection.isAuthenticated)
+        assertEquals(2, display.shownCodes.size)
+    }
+
+    @Test
     fun `a correct response with qop authorizes`() {
         val connection = service.openConnection(sender)
         val nonce = connection.challenge()

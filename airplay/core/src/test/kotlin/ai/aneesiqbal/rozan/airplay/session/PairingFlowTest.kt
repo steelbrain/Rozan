@@ -199,6 +199,24 @@ class PairingFlowTest {
     }
 
     @Test
+    fun `disconnectAll and stop withdraw the code on screen`() {
+        harness(PinMode.PIN_PAIRING).use { h ->
+            h.connect().use { a -> assertEquals(200, a.request("POST", "/pair-pin-start").status) }
+            val pin = pinFrom(h)
+            h.receiver.disconnectAll()
+            h.platform.awaitEvent { it == "pinFinished ${PinResult.CANCELLED}" }
+            h.connect().use { b ->
+                val step1 = b.request("POST", "/pair-setup-pin", PinPairingClient(pin).step1(), ContentTypes.BPLIST)
+                assertEquals(470, step1.status, "the withdrawn code no longer pairs")
+                assertEquals(200, b.request("POST", "/pair-pin-start").status, "a new code at once")
+            }
+            pinFrom(h)
+            h.receiver.stop()
+            h.platform.awaitEvent { it == "pinFinished ${PinResult.CANCELLED}" }
+        }
+    }
+
+    @Test
     fun `wrong PIN proofs are refused and close the connection`() {
         harness(PinMode.PIN_PAIRING).use { h ->
             h.connect().use { a -> assertEquals(200, a.request("POST", "/pair-pin-start").status) }

@@ -79,6 +79,13 @@ internal interface PairingService {
     fun openConnection(client: InetAddress): ConnectionPairing
 
     /**
+     * The person at the TV dismissed the prompt, or the receiver is stopping: every code on screen is
+     * withdrawn and its prompt finishes `CANCELLED`. A sender that then enters a withdrawn code is refused
+     * as if it had none.
+     */
+    fun cancelPrompts()
+
+    /**
      * The streaming session owned by some client ended (full TEARDOWN, or its last control connection
      * closed). In Mode P this rotates the identity unless a PIN flow is in progress (then it rotates when
      * that flow ends or times out).

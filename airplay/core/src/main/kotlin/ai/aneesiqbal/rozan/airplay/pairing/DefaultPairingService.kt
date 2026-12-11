@@ -31,9 +31,9 @@ import java.security.SecureRandom
  * [CodeDisplay.finish] is called once per code: `ACCEPTED` when PIN step 3 or Digest succeeds, `REJECTED`
  * when failures use the code up, `LOCKED_OUT` when a failure locks the client out (or starts the global
  * suspension, which ends every prompt on screen), and `CANCELLED` when the code expires (120 s), is
- * superseded by a new one, or belonged to a Digest prompt whose connection closed. A wrong attempt that
- * leaves tries keeps the code on screen and calls nothing. A client refused before any code is shown
- * (lockout, throttles) gets no call at all.
+ * superseded by a new one, is withdrawn ([cancelPrompts]), or belonged to a Digest prompt whose connection
+ * closed. A wrong attempt that leaves tries keeps the code on screen and calls nothing. A client refused
+ * before any code is shown (lockout, throttles) gets no call at all.
  *
  * **One prompt at a time** (02 §9.1). While a code is live for one client, any other client asking for one
  * (`pair-pin-start`, a Digest challenge) is answered 409 and closed, as while another client streams, and
@@ -144,6 +144,17 @@ internal class DefaultPairingService(
         }
 
     override fun openConnection(client: InetAddress): ConnectionPairing = DefaultConnectionPairing(this, client)
+
+    override fun cancelPrompts() {
+        withEffects { effects ->
+            // An address has at most one code, PIN or Digest (issue), so each prompt finishes once.
+            for (code in pinCodes.values + digestCodes.values) {
+                effects += { display.finish(code.client, PinResult.CANCELLED) }
+            }
+            pinCodes.clear()
+            digestCodes.clear()
+        }
+    }
 
     override fun sessionEnded() {
         withEffects { effects ->

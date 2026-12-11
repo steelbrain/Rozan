@@ -191,8 +191,9 @@ public class ReceiverService :
             return
         }
         receiver = next
-        // Back on the mirroring screen ends every session. disconnectAll blocks until the stopped
-        // events are out, so it runs here on the control thread, never on the main thread.
+        // Back on the mirroring screen or the code ends every session and withdraws the code.
+        // disconnectAll blocks until the events are out, so it runs here on the control thread,
+        // never on the main thread.
         runtime.sessionEnder = SessionEnder { control.post { receiver?.disconnectAll() } }
     }
 

@@ -124,23 +124,30 @@ public class AirPlayReceiver internal constructor(
         }
     }
 
-    /** Stops all sessions (firing the stopped events), closes every socket and unpublishes. Idempotent. */
+    /**
+     * Stops all sessions (firing the stopped events), withdraws any code on screen
+     * ([ReceiverEvents.onPinFinished] `CANCELLED`), closes every socket and unpublishes. Idempotent.
+     */
     public fun stop() {
         val current = synchronized(lock) { running.also { running = null } } ?: return
         current.server.close()
+        // A code outlives its connection (Mode P), and no later receiver can finish it.
+        current.core.pairing.cancelPrompts()
         current.core.unpublishAndStop()
         current.core.events.shutdown()
     }
 
     /**
-     * Ends every current connection and session, for example when the user leaves the mirroring screen
-     * on the TV. Streams stop and [ReceiverEvents.onMirroringStopped] / [ReceiverEvents.onAudioStopped]
-     * are delivered before this returns (unless called from an event callback, where they follow it).
-     * The receiver keeps listening; a sender may connect again, and is asked for a new code.
+     * Ends every current connection and session and withdraws any code on screen, for example when the
+     * user presses Back on the mirroring screen or on the code. [ReceiverEvents.onMirroringStopped],
+     * [ReceiverEvents.onAudioStopped] and [ReceiverEvents.onPinFinished] (`CANCELLED`) are delivered before
+     * this returns (unless called from an event callback, where they follow it). The receiver keeps
+     * listening; a sender may connect again, and is asked for a new code.
      */
     public fun disconnectAll() {
         val current = synchronized(lock) { running } ?: return
         current.server.disconnectAll("disconnected by the receiver")
+        current.core.pairing.cancelPrompts()
         current.core.events.drain()
     }
 

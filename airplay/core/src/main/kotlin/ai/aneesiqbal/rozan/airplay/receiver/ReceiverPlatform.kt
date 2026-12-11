@@ -102,7 +102,7 @@ public enum class PinResult {
     /** The client sent a wrong PIN. */
     REJECTED,
 
-    /** The client went away or the prompt was superseded. */
+    /** The code expired or was superseded, or the receiver withdrew it (Back on the TV, or a stop). */
     CANCELLED,
 
     /** Too many failures; further attempts are refused for a while. */

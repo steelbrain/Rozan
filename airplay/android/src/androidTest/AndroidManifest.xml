@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Back as the launcher has it (enableOnBackInvokedCallback in its manifest):
+  on API 33 and later Back reaches the session screens and the PIN overlay
+  through OnBackInvokedCallback, not as a key, and the tests cover that path.
+  Before API 33 Back is still a key.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:enableOnBackInvokedCallback="true" />
+</manifest>

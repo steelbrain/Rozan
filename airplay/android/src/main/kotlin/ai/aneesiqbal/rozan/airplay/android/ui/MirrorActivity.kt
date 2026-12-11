@@ -6,8 +6,6 @@ import ai.aneesiqbal.rozan.airplay.android.AppLanguage
 import ai.aneesiqbal.rozan.airplay.android.R
 import ai.aneesiqbal.rozan.airplay.android.session.SessionState
 import ai.aneesiqbal.rozan.airplay.android.video.SurfaceBridge
-import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
@@ -21,9 +19,6 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.FrameLayout
-import android.window.OnBackInvokedCallback
-import android.window.OnBackInvokedDispatcher
-import androidx.annotation.RequiresApi
 
 /**
  * Full-screen mirroring: one [SurfaceView] and nothing else, so the decoder's
@@ -31,13 +26,12 @@ import androidx.annotation.RequiresApi
  * bars, letterboxes to the stream's aspect ratio. Back ends the session.
  */
 internal class MirrorActivity :
-    Activity(),
+    EndOnBackActivity(),
     SurfaceHolder.Callback,
     SessionState.Listener,
     SurfaceBridge.VideoSizeListener {
     private lateinit var runtime: AirPlayRuntime
     private lateinit var surfaceView: AspectSurfaceView
-    private var backCallback: Any? = null
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
@@ -61,7 +55,6 @@ internal class MirrorActivity :
             ),
         )
         hideSystemBars()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) registerBackCallback()
         runtime.session.addListener(this)
         runtime.surfaces.setVideoSizeListener(this)
         onSessionChanged()
@@ -70,7 +63,6 @@ internal class MirrorActivity :
     override fun onDestroy() {
         runtime.session.removeListener(this)
         runtime.surfaces.setVideoSizeListener(null)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) unregisterBackCallback()
         super.onDestroy()
     }
 
@@ -104,35 +96,6 @@ internal class MirrorActivity :
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
         runtime.surfaces.surfaceDestroyed()
-    }
-
-    // Back gestures and keys go to the OnBackInvokedCallback registered on API 33+. Before API 33
-    // (and for apps not opted in to predictive back) they arrive here instead; AndroidX's
-    // OnBackPressedDispatcher would need androidx.activity, which these plain Activities avoid.
-    @SuppressLint("GestureBackNavigation")
-    @Suppress("OVERRIDE_DEPRECATION")
-    override fun onBackPressed() {
-        endSession()
-    }
-
-    private fun endSession() {
-        if (isFinishing) return
-        runtime.sessionEnder.endCurrentSession()
-        finish()
-    }
-
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private fun registerBackCallback() {
-        val callback = OnBackInvokedCallback { endSession() }
-        onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
-        backCallback = callback
-    }
-
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private fun unregisterBackCallback() {
-        val callback = backCallback as? OnBackInvokedCallback ?: return
-        onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback)
-        backCallback = null
     }
 
     private fun hideSystemBars() {

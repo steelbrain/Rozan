@@ -85,7 +85,7 @@ fails, note the time, what the sender showed (a screenshot helps), and keep
 | 5 | Stop mirroring on the sender. | The TV goes back to what it showed before. |
 | 6 | Mirror again straight away. | The sender asks for a code again, and the TV shows a new one. If the sender connects without a code, or shows an error, note which. |
 | 7 | Start mirroring and enter a wrong code. Then try the right one. | Note what the sender shows after the wrong code, and whether the right code still works. |
-| 8 | While mirroring, press Back on the TV remote. Then mirror again. | Back ends mirroring. The next attempt asks for a new code. |
+| 8 | While mirroring, press Back on the TV remote. Then mirror again, and press Back while the code is on screen. Then enter that code on the sender. | Back ends mirroring. The next attempt asks for a new code. Back on the code takes it off the screen at once, and the code no longer works. Note what the sender shows, and whether a new code comes up without trying again. |
 
 ### Audio only
 

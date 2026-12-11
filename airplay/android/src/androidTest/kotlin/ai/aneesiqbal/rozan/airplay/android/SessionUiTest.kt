@@ -4,6 +4,7 @@ import ai.aneesiqbal.rozan.airplay.android.debug.DebugEventsReceiver
 import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Condition
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.junit.After
@@ -79,6 +80,18 @@ class SessionUiTest {
         assertTrue("digits shown", device.wait(Until.hasObject(By.text("5309")), TIMEOUT))
         event(DebugEventsReceiver.ACTION_PIN_DONE, "--es result REJECTED")
         assertTrue("digits gone", device.wait(Until.gone(By.text("5309")), TIMEOUT))
+    }
+
+    @Test
+    fun backTakesThePinOverlayAway() {
+        setOverlay(true)
+        event(DebugEventsReceiver.ACTION_SHOW_PIN, "--es pin 2718")
+        assertTrue("digits shown", device.wait(Until.hasObject(By.text("2718")), TIMEOUT))
+        // The code takes the remote's keys, so Back goes to it and not to the app it covers.
+        val focused = By.Window.focused(true).pkg(pkg)
+        assertTrue("code has focus", device.wait(Condition<UiDevice, Boolean> { it.hasWindow(focused) }, TIMEOUT))
+        device.pressBack()
+        assertTrue("digits gone on Back", device.wait(Until.gone(By.text("2718")), TIMEOUT))
     }
 
     @Test

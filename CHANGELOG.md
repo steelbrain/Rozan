@@ -7,6 +7,12 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Fixed
+- Back on the TV remote now cancels an AirPlay code: the code leaves the
+  screen at once and stops working, and the device that asked for it has
+  to start again. Before, the code screen took no keys, so it stayed until
+  it expired 2 minutes later whatever was pressed. A code on screen also
+  goes away when the receiver stops or restarts (when it is turned off or
+  renamed); before, it could stay on screen with no way to remove it.
 - Translations. Japanese: the description of the Home button accessibility
   service said it reads the screen of the app in front; it now says, as in
   English, that it reads only which app is in front. Italian: the Inputs

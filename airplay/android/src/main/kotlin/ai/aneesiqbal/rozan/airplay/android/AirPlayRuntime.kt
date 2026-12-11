@@ -38,7 +38,7 @@ internal class AirPlayRuntime private constructor(
     val session = SessionState()
     val surfaces = SurfaceBridge()
     val wake = WakeController(context, settings)
-    val pins = PinPresenter(context, settings)
+    val pins = PinPresenter(context, settings) { endSessionOnBack() }
     val publisher =
         NsdPublisher(context) { advertising ->
             ReceiverStatus.update(context) { if (it.running) it.copy(advertising = advertising) else it }
@@ -46,11 +46,29 @@ internal class AirPlayRuntime private constructor(
     val events: ReceiverEvents = MainThreadEvents()
     val platform: ReceiverPlatform = Platform()
 
-    /** Ends the session on Back; installed by [ReceiverService] next to the receiver. */
+    /** Ends the session and withdraws the code on Back; installed by [ReceiverService] next to the receiver. */
     @Volatile
     var sessionEnder: SessionEnder = SessionEnder.NONE
 
     private val main = Handler(Looper.getMainLooper())
+
+    /**
+     * Back on the code, the mirroring screen or the PIN screen: takes any code off the screen at once,
+     * whatever the receiver is doing, and has the receiver drop every connection and withdraw the
+     * code; the `CANCELLED` finish that follows finds nothing left to clear. Main thread.
+     */
+    fun endSessionOnBack() {
+        session.pinPrompt?.let { endPrompt(it.client) }
+        sessionEnder.endCurrentSession()
+    }
+
+    /** Takes [client]'s prompt off the screen, if it is the one there. Main thread. */
+    private fun endPrompt(client: ClientInfo) {
+        if (session.clearPin(client)) {
+            pins.hide()
+            wake.releaseScreen()
+        }
+    }
 
     private inner class Platform : ReceiverPlatform {
         override val events: ReceiverEvents get() = this@AirPlayRuntime.events
@@ -99,14 +117,9 @@ internal class AirPlayRuntime private constructor(
             client: ClientInfo,
             result: PinResult,
         ) {
-            main.post {
-                // Only the prompt this is for: a late finish for an earlier client must not hide the code
-                // that is on screen now.
-                if (session.clearPin(client)) {
-                    pins.hide()
-                    wake.releaseScreen()
-                }
-            }
+            // Only the prompt this is for: a late finish for an earlier client must not hide the code that
+            // is on screen now.
+            main.post { endPrompt(client) }
         }
 
         override fun onMirroringStarted(client: ClientInfo) {

@@ -72,7 +72,10 @@ default home app's process hands Home back to the stock launcher).
   `ReceiverService.start` tries again.
 - PIN overlay: a `TYPE_APPLICATION_OVERLAY` window drawn over whatever app is
   in front (needs the `SYSTEM_ALERT_WINDOW` app-op, granted over adb during
-  install). Without the permission it falls back to an activity.
+  install). Without the permission it falls back to an activity. It takes
+  the remote's keys while it is up, so that Back reaches it: Back on it, as
+  on the mirroring screen, calls `AirPlayReceiver.disconnectAll()`, which
+  also withdraws the code.
 - `MirrorActivity`: full-screen `SurfaceView`; H.264/HEVC goes straight from
   `MediaCodec` to the surface (hardware overlay, zero copies). It is started
   over other apps once pairing succeeds. Frames that arrive before the surface

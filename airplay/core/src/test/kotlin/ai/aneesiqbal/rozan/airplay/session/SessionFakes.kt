@@ -245,6 +245,10 @@ internal class FakePairing(
 
     override fun openConnection(client: InetAddress): ConnectionPairing = Connection(client)
 
+    override fun cancelPrompts() {
+        // Its codes are never tracked, so there is nothing to withdraw.
+    }
+
     override fun sessionEnded() {
         sessionsEnded.incrementAndGet()
     }

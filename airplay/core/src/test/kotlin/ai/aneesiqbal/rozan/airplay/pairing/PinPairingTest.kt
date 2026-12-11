@@ -323,6 +323,33 @@ class PinPairingTest {
     }
 
     @Test
+    fun `a withdrawn code finishes cancelled and no longer pairs, and a new one can follow at once`() {
+        val code = startPin()
+        service.cancelPrompts()
+        assertEquals(listOf(PinResult.CANCELLED), display.results)
+        assertPairingError(
+            470,
+            false,
+            service.openConnection(sender).pairSetupPin(PinPairingClient(pin = code).step1()),
+        )
+        service.cancelPrompts()
+        assertEquals(listOf(PinResult.CANCELLED), display.results, "nothing left to withdraw")
+        assertIs<PairingReply.Ok>(service.pinStart(sender, null))
+        assertEquals(2, display.shownCodes.size)
+    }
+
+    @Test
+    fun `withdrawing the code fails a pairing already under way`() {
+        val code = startPin()
+        val connection = service.openConnection(sender)
+        val client = PinPairingClient(pin = code, identity = identity)
+        val step1 = assertIs<PairingReply.Ok>(connection.pairSetupPin(client.step1()))
+        service.cancelPrompts()
+        assertPairingError(470, true, connection.pairSetupPin(client.step2(step1.body)))
+        assertEquals(listOf(PinResult.CANCELLED), display.results)
+    }
+
+    @Test
     fun `a new pair-pin-start supersedes the code, but not within 5 s`() {
         val first = startPin()
         fixture.clock.advanceSeconds(4)

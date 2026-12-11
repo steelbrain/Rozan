@@ -43,8 +43,9 @@ and the code is shown only on the TV, so being on the same network is not
 enough to connect: the person also has to see the TV.
 
 A code stops working 2 minutes after it appears, or after three wrong tries
-(four in Music on a Mac). Starting again on the Mac or iPhone brings a new
-code.
+(four in Music on a Mac). Back on the TV remote takes the code off the
+screen at once and it stops working. Starting again on the Mac or iPhone
+brings a new code.
 
 ## Limits
 
