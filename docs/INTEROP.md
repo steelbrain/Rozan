@@ -246,3 +246,13 @@ decoded; what the TV would show still needs a TV.
 | 18 | Audio passes with the code check skipped (experiment build): ANNOUNCE, SETUP, RECORD, track info; the received ALAC decodes to the 440 Hz test tone for all 29.9 s. The password prompt not yet tried | n/a |
 | 19, 20 | Not run | n/a |
 
+### TVs with inputs
+
+2026-12-11: a TCL 85Q550F (Fire TV built in, Fire OS 8.1.8.6, Fire TV home
+7330553.1), with a debug build of Rozan and the Home button redirect on.
+Checks not listed were not run.
+
+| # | Result |
+| --- | --- |
+| I9 | Quick settings draws its own input list over Rozan; Rozan is not involved. Back closes the list. Home afterwards brings Rozan back, from Rozan and from another app. |
+| I11 | The I11 pickers queries list `MenuNavigationHelperActivity` for the link and `HomeActivity_vNext` for the action. The button opens the Fire TV home's Inputs tab with no "Open with" question, and the tab stays on screen. Back returns to Rozan. Home there leaves the Fire TV home's main tab on screen: Fire OS refuses Rozan the broadcast that marks a Home press ([research/home-button-override.md](research/home-button-override.md) 2.3). Choosing an input was not tried. |

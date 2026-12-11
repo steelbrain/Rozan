@@ -253,15 +253,19 @@ not running, the section also shows the adb commands that turn it on.
   real default home ([step 6](#6-rozan-as-the-real-default-home)), the
   system opens Rozan directly and the stock home screen does not show.
 - On Fire TV, the Apps button and the long-press Home panel pass through the
-  stock home screen on their way to their own screen, and Rozan leaves them
-  alone. A Home press made from them can leave you on the stock home screen.
-  Open any app and press Home again.
+  stock home screen on their way to their own screen, and the Inputs screen
+  that Rozan's Inputs button opens is part of the stock home screen. Rozan
+  leaves all of them alone, so a Home press made from them can leave you on
+  the stock home screen. To leave the Inputs screen for Rozan, press Back.
+  From the stock home screen, open any app and press Home again.
 - Rozan opens in place of some screens that the stock launcher draws inside
-  its home screen: the input list that the remote's Input key opens on Fire
-  TV Edition and Omni TVs, and the Settings tab that Back returns to from a
-  Settings page on Fire OS 7. On Google TV, the profile button can open Rozan
-  over the profile chooser. On Fire TV Edition and Omni TVs, Rozan's own
-  Inputs button opens the input list ([LAUNCHER.md](LAUNCHER.md)).
+  its home screen: the Settings tab that Back returns to from a Settings
+  page on Fire OS 7, and the Inputs screen on Fire TV Edition and Omni TVs
+  whose remote's Input key opens it. On those TVs, use Rozan's own Inputs
+  button instead ([LAUNCHER.md](LAUNCHER.md)). On TVs whose Input key shows
+  a list over the app in front, such as a TCL Fire TV with Fire OS 8.1.8.6,
+  Rozan is not involved and the key works as usual. On Google TV, the
+  profile button can open Rozan over the profile chooser.
 
 ## 6. Rozan as the real default home
 

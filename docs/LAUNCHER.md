@@ -52,19 +52,23 @@ on the device:
 - On Android TV and Google TV televisions that report their HDMI and other
   video inputs, it opens Rozan's list of the inputs. Selecting one switches
   the TV to it.
-- On Fire TV, it opens Fire OS's own input list, where you switch inputs.
-  Fire TV Edition and Fire TV Omni TVs and the Fire TV Cube have one; on a
-  Fire TV without one there is no button. If the list does not open, Rozan
-  shows "This TV doesn't let Rozan open its input list." and removes the
-  button until an app is installed, updated or removed.
-- Everywhere else there is no button. That includes streaming sticks and
-  boxes such as Chromecast with Google TV, the Google TV Streamer and the
+- On Fire TV, it opens Fire OS's own input list, where you switch inputs:
+  the Fire TV home screen's Inputs screen, or the Fire TV Cube's input
+  chooser. The button shows on every Fire TV that lets apps open one of
+  them, even one without inputs: the Fire TV home's link to its Inputs
+  screen also exists on a Fire TV Stick with Fire OS 8.1.8.6, so the button
+  would show there, and what it opens there has not been checked. If the
+  TV refuses to open the list, Rozan shows "This TV doesn't let Rozan open
+  its input list." and removes the button until an app is installed,
+  updated or removed.
+- Everywhere else there is no button. That includes other streaming sticks
+  and boxes such as Chromecast with Google TV, the Google TV Streamer and the
   NVIDIA Shield: they have no inputs, and Android gives apps on them no way
   to switch the TV's input.
 
 The Inputs button has been tried on one TV, a TCL Fire TV (Fire OS
 8.1.8.6), where it opens Fire OS's own Inputs screen. It has not been tried
-on an Android TV or Google TV set yet.
+on a Fire TV Stick or Cube, or on an Android TV or Google TV set, yet.
 
 ### Rozan's list
 

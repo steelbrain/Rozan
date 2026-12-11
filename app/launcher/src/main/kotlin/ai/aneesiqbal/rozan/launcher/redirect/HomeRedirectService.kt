@@ -63,9 +63,10 @@ class HomeRedirectService :
             activityCache.keys.removeAll { it.packageName == changed }
             evaluate()
         }
-        // H: AOSP broadcasts this with reason "homekey" on every Home press (A2). Fire OS 7 and 8
-        // may not deliver it to apps (2.3); the rules work without it. The constant is deprecated
-        // because apps may no longer send it (API 31); the system still does.
+        // H: AOSP broadcasts this with reason "homekey" on every Home press (A2). Fire OS 8.1.8.6
+        // withholds it from apps behind an Amazon signature permission, and Fire OS 7 may too (2.3);
+        // the rules work without it. The constant is deprecated because apps may no longer send it
+        // (API 31); the system still does.
         @Suppress("DEPRECATION")
         val closeSystemDialogs = IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)
         register(closeSystemDialogs) { intent ->

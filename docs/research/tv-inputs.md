@@ -850,7 +850,9 @@ On each TV (Sony, TCL, Hisense, Philips, a Fire TV Edition set):
    settings on current Fire OS 7, 8 and 14 builds; whether the Inputs deep
    link (9.3, tried on one Fire OS 8.1.8.6 TV) opens the Inputs tab on
    other builds, and whether it stays on screen with the launcher's Home
-   button redirect on; whether `VIEW_INPUTS` has a handler;
+   button redirect on (it does on that TV; Back returns to Rozan, and Home
+   leaves the Fire TV home on screen, home-button-override.md 6.4);
+   whether `VIEW_INPUTS` has a handler;
    whether a `TvView` plays HDMI without the CEC routing being a problem.
 10. Fire TV Cube (3rd gen): whether HDMI IN is in `getTvInputList()`, with
     which type, and what the passthrough intent does; whether

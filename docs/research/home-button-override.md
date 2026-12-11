@@ -223,15 +223,25 @@ them (6.4):
   `amazon.intent.permission.HOME_PRESSED` (UNVERIFIED, single blog source).
   On one Fire OS 6.7 TV the AOSP `ACTION_CLOSE_SYSTEM_DIALOGS` "homekey"
   broadcast needed `com.amazon.permission.ENABLE_KEYGUARD_FLAGS`
-  ([tv-vibehack-firetv](https://github.com/pulgagr/tv-vibehack-firetv));
-  whether Fire OS 7 and 8 deliver it to a third-party receiver is UNVERIFIED.
+  ([tv-vibehack-firetv](https://github.com/pulgagr/tv-vibehack-firetv)).
+  Fire OS 8.1.8.6 withholds it from third-party apps too: on a TCL Fire TV
+  (2026-12-11) every Home press logged
+  `BroadcastQueue: Permission Denial: receiving Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS … } to ProcessRecord{… ai.aneesiqbal.rozan.launcher:redirect/… } … requires com.amazon.permission.ENABLE_KEYGUARD_FLAGS due to sender null (uid 1000)`,
+  and `dumpsys package` gives that permission `prot=signature|privileged|amazon`,
+  so no sideloaded app can hold it. Fire OS 7 is UNVERIFIED.
 - Log signal: on Fire OS 8.1.8.5 `ActivityTaskManager` logs exactly one
   `START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] … } from uid 0`
   per Home press, about 10 ms after the press; the Settings trampoline's start
   comes from the settings app's uid
   ([firestick-fixer D6 to D8](https://github.com/Hornet34/firestick-fixer/blob/main/docs/DECISIONS.md),
   [Homestead#10](https://github.com/Sarg338/Homestead/pull/10)). Reading it
-  needs `pm grant <pkg> android.permission.READ_LOGS`.
+  needs `pm grant <pkg> android.permission.READ_LOGS`. On Fire OS 8.1.8.6
+  (the TCL above) the Home press line also comes from uid 0, but reads
+  `START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.amazon.tv.launcher/.ui.HomeActivity_vNext (has extras)} from uid 0`:
+  it carries extras. The stock launcher's own deep link to its Inputs tab
+  starts `HomeActivity_vNext` from the launcher's uid (10165 there), also
+  with extras but without those flags. On that TV
+  `com.amazon.tv.settings.v2` runs as uid 10178, not 1000.
 - History of Amazon blocking launchers: Fire OS 6.2.7.2 reworked Home handling
   and broke FTVLaunchX
   ([FTVLaunchX#4](https://github.com/codefaktor/FTVLaunchX/issues/4)); Fire OS
@@ -989,11 +999,11 @@ Inputs, all of them events:
 - `H`: evidence that Home was pressed. Sources, where the platform provides
   them: an `ACTION_CLOSE_SYSTEM_DIALOGS` broadcast with `reason=homekey`,
   received by a receiver the service registers at runtime (AOSP sends it on
-  every Home press, A2; on Fire OS 7 and 8 delivery to a third-party app is
-  UNVERIFIED, and one Fire OS 6.7 TV required an Amazon permission, 2.3); a
-  "go home" line in precise mode (below); or, where the opt-in key
-  observation of 6.6 is on and the platform delivers it, `KEYCODE_HOME`
-  itself (Google TV and Android TV only; never on Fire OS).
+  every Home press, A2; Fire OS 6.7 and 8.1.8.6 withhold it from
+  third-party apps behind an Amazon permission, and Fire OS 7 is
+  UNVERIFIED, 2.3); a "go home" line in precise mode (below); or, where the
+  opt-in key observation of 6.6 is on and the platform delivers it,
+  `KEYCODE_HOME` itself (Google TV and Android TV only; never on Fire OS).
 - `K(code)`: an observed, never consumed, key (opt-in, 6.6). The ones the
   rules use: `KEYCODE_BACK`, `KEYCODE_TV_INPUT` (178),
   `KEYCODE_PROFILE_SWITCH` (288).
@@ -1093,9 +1103,22 @@ step 8. Without any `H` source, step 7 errs on the side of not redirecting:
 a Home press made inside the long-press panel, the Apps grid or the input
 picker leaves the user on the stock home, and pressing Home again there
 produces no event. That is recoverable (open any app, then press Home) and
-never loops. Without key observation, the Input key and Back into the Fire OS
-7 Settings tab are redirected to Rozan: not a loop either, but the user lands
-in Rozan instead of the stock screen they asked for.
+never loops. Seen on a TCL Fire TV with Fire OS 8.1.8.6, which has no `H`
+(2.3), 2026-12-11: from the Inputs tab that Rozan's Inputs button opens,
+Home leaves the stock home's main tab in front. Back from that tab returns
+to Rozan with no new start in the log (why the stock home's task gives way
+is UNVERIFIED). Without key observation, the Input key and Back into the
+Fire OS 7 Settings tab are redirected to Rozan: not a loop either, but the
+user lands in Rozan instead of the stock screen they asked for.
+
+A window that is not an activity can hold the redirect through step 4. On
+the same TV, with the AirPlay code on screen (an overlay window), Home
+brings the stock home up underneath it; the code's window is the active
+one, so the stock home's events stop at step 4, and an `H` would stop
+there too. Rozan comes back within 0.1 s of the Back key that takes the
+code away. The Input key's list there is drawn by quick settings over the
+app in front and leaves no hold: after Input, Back and Home, from Rozan and
+from another app, Rozan came back.
 
 Why this cannot loop through Settings: a redirect happens only in step 8 or
 on an `H`, and both require the active window to be one of the `stockHome`
@@ -1120,8 +1143,12 @@ service can stream `logcat -b system` and read the `ActivityTaskManager`
 (the `Slog.i(TAG, "START u" …)` statement in `ActivityStarter`, linked in
 A3). A line from uid 0 or 1000 without `(has extras)` is an `H`; a line from
 any other uid, or with extras, sets `handoverHold` for the window that
-follows. This identifies the *intent*, which window events cannot, and a
-blocking read of the log stream is an event source, not a poll. The format is
+follows. Fire OS 8.1.8.6 adds extras to the Home press line itself (2.3),
+so this rule needs revising before precise mode is built: there, every Home
+press showed as uid 0 with `flg=0x10000100`, and whether a uid 1000 line is
+ever a Home press is UNVERIFIED. This identifies the *intent*, which
+window events cannot, and a blocking read of the log stream is an event
+source, not a poll. The format is
 not an API, so trust it only after such a line has been seen on the current
 `Build.DISPLAY` (FireStick Fixer decision D7) and fall back otherwise.
 FireStick Fixer saw uid 0 for Home on Fire OS 8.1.8.5; the uid on Fire OS 7
@@ -1475,8 +1502,9 @@ side while performing the action.
 Fire OS:
 
 1. Does `ACTION_CLOSE_SYSTEM_DIALOGS` with `reason=homekey` reach a receiver
-   registered by a third-party app on Fire OS 7 and 8? This decides whether
-   Fire OS has an `H` signal without `READ_LOGS` (6.4).
+   registered by a third-party app on Fire OS 7? This decides whether
+   Fire OS has an `H` signal without `READ_LOGS` (6.4). Fire OS 8.1.8.6
+   refuses it (2.3).
 2. The exact event sequence, with classes, for: Home from Rozan, from an app,
    from `MainSettingsActivity` and from a settings sub-page; Back from a
    settings sub-page on Fire OS 7; the Apps button on Fire OS 8; each tile of
