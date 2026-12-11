@@ -187,7 +187,7 @@ class RotationTest {
             reader.start()
             reader.join(2_000)
             assertFalse(reader.isAlive, "a callback ran while the service lock was held")
-            probes++
+            probes += 1
         }
         fixture.display.onEvent = { probe() }
         fixture.onRotation = { probe() }

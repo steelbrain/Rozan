@@ -17,8 +17,8 @@ dependencies {
     implementation(libs.spotless.gradle.plugin)
     implementation(libs.detekt.gradle.plugin)
 
-    // For the translation check's tests: the JUnit and kotlin-test versions the modules' tests use
-    // (kotlin-dsl's embedded Kotlin is the project's Kotlin version), so nothing new is downloaded.
+    // For the translation check's tests: the JUnit version the modules' tests use. kotlin("test-junit5")
+    // follows kotlin-dsl's embedded Kotlin, which is Gradle's own and can lag the project's Kotlin.
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testImplementation(kotlin("test-junit5"))

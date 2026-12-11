@@ -195,7 +195,9 @@ class ReceiverAbuseTest {
             val holders = List(2) { partialRequest(h.port) }
             val end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(idleMillis * 5L)
             while (System.nanoTime() < end) {
-                for (holder in holders) runCatching { holder.getOutputStream().write('a'.code) }
+                for (holder in holders) {
+                    val _ = runCatching { holder.getOutputStream().write('a'.code) }
+                }
                 Thread.sleep(DRIBBLE_INTERVAL_MILLIS)
             }
             val stillOpen = holders.count(::isOpen)

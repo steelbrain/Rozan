@@ -52,7 +52,9 @@ class ConnectionLimitsTest {
     ) {
         val end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(millis)
         while (System.nanoTime() < end) {
-            for (socket in sockets) runCatching { socket.getOutputStream().write('a'.code) }
+            for (socket in sockets) {
+                val _ = runCatching { socket.getOutputStream().write('a'.code) }
+            }
             Thread.sleep(DRIBBLE_MILLIS)
         }
     }
