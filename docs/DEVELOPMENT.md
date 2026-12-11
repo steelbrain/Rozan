@@ -7,12 +7,15 @@ deeper developer docs are. The rules for contributors, human or not, are in
 ## Requirements
 
 JDK 21 and the Android SDK, with `ANDROID_HOME` pointing at it. On a Mac
-with Homebrew:
+with Homebrew's `openjdk@21` and `android-commandlinetools`:
 
 ```sh
 export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
 export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 ```
+
+With the SDK that Android Studio installs, use
+`export ANDROID_HOME="$HOME/Library/Android/sdk"` instead.
 
 ## Commands
 

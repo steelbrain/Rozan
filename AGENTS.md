@@ -30,11 +30,15 @@ Dependencies point downwards only: apps → `:airplay:android`/`:ui` → `:airpl
 
 ## Commands
 
-Environment (macOS dev machine): JDK 21 and the Android SDK.
+Environment (macOS dev machine): JDK 21 (Homebrew's `openjdk@21`) and the
+Android SDK, from Homebrew's `android-commandlinetools` cask or from Android
+Studio.
 
 ```sh
 export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
 export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+# or, with Android Studio's SDK:
+export ANDROID_HOME="$HOME/Library/Android/sdk"
 ```
 
 | Task | Command |
