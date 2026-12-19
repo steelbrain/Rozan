@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The HDMI prompt: placed like the inputs menu, below where the Inputs button sits on the home
-  screen. Merged into the window's content frame, which places it.
+  The HDMI prompt: at the bottom centre, inside the overscan-safe margin, over whatever app is
+  on screen. Merged into the window's content frame, which places it.
 -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -9,9 +9,8 @@
         android:id="@+id/input_prompt_panel"
         android:layout_width="@dimen/inputs_panel_width"
         android:layout_height="wrap_content"
-        android:layout_gravity="top|end"
-        android:layout_marginTop="@dimen/inputs_panel_top"
-        android:layout_marginEnd="@dimen/rozan_safe_horizontal"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="@dimen/rozan_safe_vertical"
         android:background="@drawable/options_panel_background"
         android:elevation="@dimen/options_panel_elevation"
         android:orientation="vertical"

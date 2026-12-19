@@ -29,7 +29,7 @@ How to read the evidence:
 | AOSP reference TV (Live TV app, TvSettings) | `TvInputManager` lists the vendor's hardware inputs (`TYPE_HDMI`, `TYPE_COMPOSITE` and so on) with no permission (3, 4) | `ACTION_VIEW` on `TvContract.buildChannelUriForPassthroughInput(id)` resolves to Live TV's `MainActivity`, which tunes the input (6) | `com.android.tv.action.VIEW_INPUTS` opens Live TV's `SelectInputActivity`; `com.android.tv.settings/.system.InputsActivity` opens Settings > Inputs; both exported with no permission (9) |
 | Android TV and Google TV TVs (Sony, TCL, Hisense, Philips) | The same API; input IDs come from the chip vendor's input service, such as `com.mediatek.tvinput/...` or `com.tcl.tvinput/...` (8.1) | The same intent, handled by the vendor's TV app; reported to work on Sony, TCL and Philips (**UNCONFIRMED**) | `VIEW_INPUTS` is reported to reach the vendor's picker or `com.google.android.tvlauncher/.inputs.InputsPanelActivity`; Sony's picker is reported as `com.sony.dtv.tvx/.inputselect.InputSelectionActivity` (**UNCONFIRMED**) |
 | Sticks and boxes (Chromecast with Google TV, Google TV Streamer, Shield, Fire TV Stick) | No HDMI input hardware, so no passthrough inputs; only `TYPE_TUNER` inputs that installed apps provide (8.2; **UNCONFIRMED** per device) | Nothing to switch to. No public API makes the TV switch to the stick: HDMI-CEC One Touch Play is a system API (8.3) | None in software; the remote's own input button works over IR |
-| Fire TV Edition and Omni TVs | Reported to list HDMI and AV inputs from the chip vendor's service (8.4, **UNCONFIRMED**) | The passthrough intent is reported to fail on Fire OS 6, 7, 8 and 14: Live TV opens its settings instead (**UNCONFIRMED**). Amazon's `KaminoInputSwitchService` is exported with no permission and switched one Fire OS 8.1.8.6 TV to HDMI 1 from adb (8.6) | Amazon's inputs screens; no public, documented intent (**UNCONFIRMED**) |
+| Fire TV Edition and Omni TVs | Reported to list HDMI and AV inputs from the chip vendor's service (8.4, **UNCONFIRMED**) | The passthrough intent is reported to fail on Fire OS 6, 7, 8 and 14: Live TV opens its settings instead (**UNCONFIRMED**). Amazon's `KaminoInputSwitchService` is exported with no permission and switched one Fire OS 8.1.8.6 TV to HDMI 1, started from adb and from Rozan (8.6) | Amazon's inputs screens; no public, documented intent (**UNCONFIRMED**) |
 | Fire TV Cube (3rd gen) | One HDMI IN, switched from Fire OS's input menu; whether `TvInputManager` lists it is unknown (8.5) | Unknown | Amazon's input menu |
 | Android TV emulator (API 31 and 36, tested) | `TvInputManager` exists and lists no passthrough inputs; a test `TvInputService` is listed as `TYPE_TUNER` (10) | API 36: the intent resolves to Live TV's `MainActivity`, which finishes for an input it cannot tune; API 31: no handler (10.1) | `VIEW_INPUTS`: Live TV's `SelectInputActivity` (API 36) and `com.google.android.tvlauncher/.inputs.InputsPanelActivity` (both) (10.1) |
 
@@ -656,8 +656,9 @@ from adb.
   --ei inputType 2` switched the TV to HDMI 1: Amazon's player opened, with
   its weak-signal dialog since nothing was plugged in. Back returned to the
   app that was open before. adb's shell user holds permissions an app does
-  not, but the service asks for none, so an app should be able to start it
-  too; that has not been run from an app yet (**UNCONFIRMED**).
+  not, but the service asks for none, and Rozan started it the same way
+  from its own activity on that TV (`startForegroundService`, 2026-12-18):
+  Amazon's player opened on HDMI 1 about 0.2 seconds later.
 - Amazon's other switch paths need permissions an app cannot get:
   `PassthroughPlayerActivity` and `PassthroughPlayerReceiver` need
   `com.amazon.tv.permission.TUNE_INPUT`; `InputSwitchReceiver`,

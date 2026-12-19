@@ -92,8 +92,9 @@ on a Fire TV Stick or Cube, or on an Android TV or Google TV set, yet.
 ### When a device is plugged in
 
 When a device is plugged into one of the TV's HDMI ports, Rozan shows a
-panel in the top right corner, over whatever is on screen: the input's
-name, "A device was connected. Switch to it?", "Switch" and "Not now".
+panel at the bottom centre of the screen, over whatever is on it: the
+input's name, "A device was connected. Switch to it?", "Switch" and "Not
+now".
 
 - "Switch" opens the input in the TV's own player, as choosing it in the
   TV's input list would. On Fire TV that is Fire OS's HDMI player, which
@@ -125,9 +126,10 @@ Limits:
 - Elsewhere, unplugging brings the earlier app back only when one of the
   TV's own apps showed the input.
 
-Fire OS's input service switched a Fire TV Edition TV (Fire OS 8.1.8.6) to
-HDMI 1 when started from adb. The panel, the automatic switch and the way
-back have not been tried on a TV yet.
+Tried on a Fire TV Edition TV (Fire OS 8.1.8.6) with a device on HDMI 1:
+the panel showed over an app at once, "Switch" and the automatic switch
+both opened Fire OS's HDMI player, and unplugging brought the app back. Not
+yet tried on other Fire OS versions or on Android TV and Google TV sets.
 
 ## Backdrops
 
