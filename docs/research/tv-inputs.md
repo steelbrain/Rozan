@@ -29,7 +29,7 @@ How to read the evidence:
 | AOSP reference TV (Live TV app, TvSettings) | `TvInputManager` lists the vendor's hardware inputs (`TYPE_HDMI`, `TYPE_COMPOSITE` and so on) with no permission (3, 4) | `ACTION_VIEW` on `TvContract.buildChannelUriForPassthroughInput(id)` resolves to Live TV's `MainActivity`, which tunes the input (6) | `com.android.tv.action.VIEW_INPUTS` opens Live TV's `SelectInputActivity`; `com.android.tv.settings/.system.InputsActivity` opens Settings > Inputs; both exported with no permission (9) |
 | Android TV and Google TV TVs (Sony, TCL, Hisense, Philips) | The same API; input IDs come from the chip vendor's input service, such as `com.mediatek.tvinput/...` or `com.tcl.tvinput/...` (8.1) | The same intent, handled by the vendor's TV app; reported to work on Sony, TCL and Philips (**UNCONFIRMED**) | `VIEW_INPUTS` is reported to reach the vendor's picker or `com.google.android.tvlauncher/.inputs.InputsPanelActivity`; Sony's picker is reported as `com.sony.dtv.tvx/.inputselect.InputSelectionActivity` (**UNCONFIRMED**) |
 | Sticks and boxes (Chromecast with Google TV, Google TV Streamer, Shield, Fire TV Stick) | No HDMI input hardware, so no passthrough inputs; only `TYPE_TUNER` inputs that installed apps provide (8.2; **UNCONFIRMED** per device) | Nothing to switch to. No public API makes the TV switch to the stick: HDMI-CEC One Touch Play is a system API (8.3) | None in software; the remote's own input button works over IR |
-| Fire TV Edition and Omni TVs | Reported to list HDMI and AV inputs from the chip vendor's service (8.4, **UNCONFIRMED**) | Reported to fail on Fire OS 6, 7, 8 and 14: Live TV opens its settings instead. Amazon's own path needs a signature permission. A `TvView` in the launcher's own activity is reported to show the input (**UNCONFIRMED**) | Amazon's inputs screens; no public, documented intent (**UNCONFIRMED**) |
+| Fire TV Edition and Omni TVs | Reported to list HDMI and AV inputs from the chip vendor's service (8.4, **UNCONFIRMED**) | The passthrough intent is reported to fail on Fire OS 6, 7, 8 and 14: Live TV opens its settings instead (**UNCONFIRMED**). Amazon's `KaminoInputSwitchService` is exported with no permission and switched one Fire OS 8.1.8.6 TV to HDMI 1 from adb (8.6) | Amazon's inputs screens; no public, documented intent (**UNCONFIRMED**) |
 | Fire TV Cube (3rd gen) | One HDMI IN, switched from Fire OS's input menu; whether `TvInputManager` lists it is unknown (8.5) | Unknown | Amazon's input menu |
 | Android TV emulator (API 31 and 36, tested) | `TvInputManager` exists and lists no passthrough inputs; a test `TvInputService` is listed as `TYPE_TUNER` (10) | API 36: the intent resolves to Live TV's `MainActivity`, which finishes for an input it cannot tune; API 31: no handler (10.1) | `VIEW_INPUTS`: Live TV's `SelectInputActivity` (API 36) and `com.google.android.tvlauncher/.inputs.InputsPanelActivity` (both) (10.1) |
 
@@ -599,7 +599,8 @@ is **UNCONFIRMED**:
   (dumbtv #63). On Fire OS 14 the path also passes through
   `com.amazon.tv.inputpreference.service/.StartAmazonInputActivity` (action
   `SWITCH_AMAZON_INPUT`), which also gives "Permission Denial" to other
-  apps (home-on-fire #13).
+  apps (home-on-fire #13). One of Amazon's services that starts this
+  activity needs no permission, though (8.6, tested on one Fire OS 8 TV).
 - A `TvView` in the launcher's own activity is reported to play HDMI, AV
   and the antenna (tv-vibehack-firetv, Fire OS 6). dumbtv's `TvView` screen
   "asks the TV input service for a session on the passthrough channel and
@@ -623,6 +624,62 @@ is **UNCONFIRMED**:
   that an app can start it (**UNCONFIRMED**).
 - Whether the Cube's HDMI IN appears in `getTvInputList()`, and with which
   type, was not found (**UNCONFIRMED**).
+
+### 8.6 Fire OS's input switch service (tested on one TV)
+
+Seen on 2026-12-18 on a Fire TV Edition TV (AFTNA1322D, Fire OS 8.1.8.6
+RS8186/3975), whose inputs come from Amlogic's service:
+`com.droidlogic.tvinput/.services.Hdmi1InputService/HW5` to
+`Hdmi4InputService/HW8`, hardware IDs 5 to 8 on HDMI ports 1 to 4. What
+follows was read from the manifest and the class and string names of
+`com.amazon.tv.inputpreference.service` on that TV, and the switch was run
+from adb.
+
+- `com.amazon.tv.inputpreference.service/com.amazon.tv.inputpreference.service.KaminoInputSwitchService`
+  is an `IntentService` that is exported and names no permission. The
+  application's `KEY_INPUT_SWITCH` meta-data names it, next to an optional
+  `com.amazon.android.amazoninputswitch-sdk` library, so it looks like an
+  entry point Amazon means other software to use.
+- It takes an int extra `inputType`, finds the input of that type and starts
+  Amazon's `PassthroughPlayerActivity` with `tvinput://tunenow?inputId=<id>`
+  from its own process, which holds `TUNE_INPUT`. It calls
+  `startForeground` in `onCreate`, so it is started with
+  `startForegroundService`.
+- Amazon's types for the HDMI ports: 2 for HDMI 1, 3 for HDMI 2, 4 for
+  HDMI 3, 10 for HDMI 4 (also 6 for ARC, 11 for composite, 12 for
+  component). Amazon gives a `TvInputInfo` its type by comparing its
+  `loadLabel()`, ignoring case and without trimming, with "HDMI1" to
+  "HDMI4" (`InputDisplayInfo`). A port with another system label has no
+  type, so the service cannot reach it.
+- Tested from adb: `am start-foreground-service -n
+  com.amazon.tv.inputpreference.service/com.amazon.tv.inputpreference.service.KaminoInputSwitchService
+  --ei inputType 2` switched the TV to HDMI 1: Amazon's player opened, with
+  its weak-signal dialog since nothing was plugged in. Back returned to the
+  app that was open before. adb's shell user holds permissions an app does
+  not, but the service asks for none, so an app should be able to start it
+  too; that has not been run from an app yet (**UNCONFIRMED**).
+- Amazon's other switch paths need permissions an app cannot get:
+  `PassthroughPlayerActivity` and `PassthroughPlayerReceiver` need
+  `com.amazon.tv.permission.TUNE_INPUT`; `InputSwitchReceiver`,
+  `GameBoardInputSwitchActivity` and `AmazonInputSwitchReceiver` need
+  `com.amazon.permission.SET_UPDATE_INPUT_STATE`; `StartAmazonInputActivity`
+  and `InputTabActivity` need
+  `com.amazon.tv.inputpreference.permission.LAUNCH_INPUTS`. The
+  `com.amazon.action.AMAZON_INPUT_SWITCHED_TO` broadcast, whose
+  `inputType` 1 means the Fire TV's own apps, is also limited to holders of
+  `SET_UPDATE_INPUT_STATE`. On this TV `InputChooserActivity` (8.5) is
+  exported with no permission.
+- Fire OS has no prompt of its own when a device is plugged in. It shows a
+  setup screen ("What do you have connected to …?") the first time a port
+  is used.
+- Hot-plug: with nothing plugged in, all four ports report
+  `INPUT_STATE_CONNECTED_STANDBY` (1), not `DISCONNECTED`, and their
+  hardware reports `cable_connection_status=0` (unknown).
+  `dumpsys hdmi_control` logs each plug and unplug (`port=1
+  connected=true`, then `false`). Which states `onInputStateChanged`
+  reports for a plug and an unplug has not been seen yet (11, item 6).
+- Not checked: other Fire OS builds (7, 14), MediaTek-based Fire TV sets
+  (`com.mediatek.tis`, 8.4), and the Cube.
 
 ## 9. Opening the system's input picker
 
