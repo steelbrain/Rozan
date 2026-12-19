@@ -25,7 +25,10 @@ internal object RedirectContract {
     /** No picker opened after [METHOD_OPENS_PICKER]. */
     const val METHOD_PICKER_FAILED = "pickerFailed"
 
-    /** Rozan is about to switch to the input [KEY_INPUT_ID]; without it, the switch did not happen. */
+    /**
+     * Rozan is about to switch to the input [KEY_INPUT_ID], shown by the app
+     * [KEY_PLAYER]; without them, the switch did not happen.
+     */
     const val METHOD_SWITCHES_INPUT = "switchesInput"
 
     /** The service's state, for launcher settings and tests. */
@@ -54,4 +57,5 @@ internal object RedirectContract {
     const val KEY_REDIRECTS = "redirects"
     const val KEY_START_COMPONENT = "startComponent"
     const val KEY_INPUT_ID = "inputId"
+    const val KEY_PLAYER = "player"
 }

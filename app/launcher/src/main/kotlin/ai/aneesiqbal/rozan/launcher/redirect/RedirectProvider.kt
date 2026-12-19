@@ -1,6 +1,7 @@
 package ai.aneesiqbal.rozan.launcher.redirect
 
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_INPUT_ID
+import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_PLAYER
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_STOCK_HOME
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_STOCK_PACKAGE
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.METHOD_CRASH
@@ -53,7 +54,11 @@ class RedirectProvider : ContentProvider() {
             }
 
             METHOD_SWITCHES_INPUT -> {
-                RedirectRuntime.onRozanSwitchesInput(context, extras?.getString(KEY_INPUT_ID))
+                RedirectRuntime.onRozanSwitchesInput(
+                    context,
+                    extras?.getString(KEY_INPUT_ID),
+                    extras?.getString(KEY_PLAYER),
+                )
                 null
             }
 

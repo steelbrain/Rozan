@@ -1057,11 +1057,15 @@ sections above:
   connected, and with the "switch automatically" setting on it switches
   without showing itself. It switches with Amazon's service on Fire OS
   (8.6), by the port's system label, and with the passthrough intent
-  elsewhere (6). Before switching it tells the redirect process, which
-  takes the first other app's activity after that as the input's player.
-  If the input is unplugged while that player is in front, the redirect
-  opens Rozan's home; an activity of another app, or Rozan's home, ends the
-  wait first. A real plug and unplug have not been seen through
+  elsewhere (6). Before switching it tells the redirect process the input
+  and the package that will show it: Amazon's service package on Fire OS,
+  whose player is in the same package, and elsewhere the first system TV
+  app that resolves the intent (with only the plain intent left, no
+  package, and Rozan does not come back). Windows before the player's do
+  not count, since the app under the prompt regains focus when the prompt
+  closes. If the input is unplugged while the player is in front, the
+  redirect opens Rozan's home; once the player has shown, an activity of
+  another app, or Rozan's home, ends the wait. A real plug and unplug have not been seen through
   `onInputStateChanged` yet (8.6, 11).
 - **Tests**: on the API 36 emulator, the real `TvInputManager` path (list,
   custom name, hidden flag, callbacks, the service-icon rule) runs against

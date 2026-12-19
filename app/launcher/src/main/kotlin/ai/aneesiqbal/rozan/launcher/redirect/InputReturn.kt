@@ -3,11 +3,10 @@ package ai.aneesiqbal.rozan.launcher.redirect
 /**
  * When Rozan switched the TV to an HDMI port and the device on it goes away,
  * whether to bring Rozan back. Only while the TV's player for that switch is
- * still in front: the first activity of another app after the switch is that
- * player, and once any other activity (Rozan's home included) has come in
- * front of it, the switch is over. Rozan's other screens, such as the prompt
- * that started the switch, do not count. Pure logic, fed by the Home button
- * service.
+ * still in front. Windows before the player's first one do not count (the app
+ * under the prompt regains focus when the prompt closes); after it, any other
+ * activity (Rozan's home included) ends the switch. Rozan's other screens,
+ * such as a later prompt, do not. Pure logic, fed by the Home button service.
  */
 internal class InputReturn(
     private val rozanHome: ActivityId,
@@ -16,25 +15,32 @@ internal class InputReturn(
     var input: String? = null
         private set
 
-    /** The package of the TV's player for [input], once it came to the front. */
-    var player: String? = null
-        private set
+    /** The package of the TV's player for [input]. */
+    private var player: String? = null
 
-    /** Rozan is about to switch to [inputId]; null: it did not switch after all. */
-    fun onSwitching(inputId: String?) {
-        input = inputId
-        player = null
+    /** The player has come to the front. */
+    private var shown = false
+
+    /**
+     * Rozan is about to switch to [inputId], which [playerPackage] will show;
+     * a null for either: it did not switch after all, or cannot tell the player.
+     */
+    fun onSwitching(
+        inputId: String?,
+        playerPackage: String?,
+    ) {
+        input = inputId?.takeIf { playerPackage != null }
+        player = playerPackage
+        shown = false
     }
 
     /** An activity window came to the front. */
     fun onActivity(window: ActivityId) {
         if (input == null) return
-        val current = player
-        val rozan = window.packageName == rozanHome.packageName
         when {
-            current == null -> if (!rozan) player = window.packageName
-            window.packageName == current -> Unit
-            !rozan || window == rozanHome -> onSwitching(null)
+            window.packageName == player -> shown = true
+            !shown -> Unit
+            window.packageName != rozanHome.packageName || window == rozanHome -> onSwitching(null, null)
         }
     }
 
@@ -44,8 +50,8 @@ internal class InputReturn(
         activePackage: String?,
     ): Boolean {
         if (inputId != input) return false
-        val back = player != null && activePackage == player
-        onSwitching(null)
+        val back = shown && activePackage == player
+        onSwitching(null, null)
         return back
     }
 }

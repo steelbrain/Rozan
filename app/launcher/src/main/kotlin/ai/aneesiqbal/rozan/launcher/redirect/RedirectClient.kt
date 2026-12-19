@@ -3,6 +3,7 @@ package ai.aneesiqbal.rozan.launcher.redirect
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_INPUT_ID
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_LAST_ACTIVITY
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_LAST_WINDOW
+import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_PLAYER
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_READY
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_REDIRECTS
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_START_COMPONENT
@@ -70,20 +71,23 @@ object RedirectClient {
     }
 
     /**
-     * Rozan is about to switch the TV to [inputId], so that the service
-     * brings Rozan back when the device on it goes away ([InputReturn]); call
-     * before switching, and again with null if the switch did not start.
+     * Rozan is about to switch the TV to [inputId], which the app [player]
+     * shows, so that the service brings Rozan back when the device on it goes
+     * away ([InputReturn]); call before switching, and again with nulls if the
+     * switch did not start.
      */
     fun switchesInput(
         context: Context,
         inputId: String?,
+        player: String?,
     ) {
-        if (isEnabled(
-                context,
-            )
-        ) {
-            call(context, METHOD_SWITCHES_INPUT, Bundle().apply { putString(KEY_INPUT_ID, inputId) })
-        }
+        if (!isEnabled(context)) return
+        val extras =
+            Bundle().apply {
+                putString(KEY_INPUT_ID, inputId)
+                putString(KEY_PLAYER, player)
+            }
+        call(context, METHOD_SWITCHES_INPUT, extras)
     }
 
     /** The service's state, or null if the `:redirect` process could not be reached. */

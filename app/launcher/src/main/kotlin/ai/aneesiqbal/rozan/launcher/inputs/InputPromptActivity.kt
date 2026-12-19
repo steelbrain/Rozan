@@ -121,28 +121,32 @@ class InputPromptActivity : LocalizedActivity() {
     }
 
     /**
-     * Tells the Home button service first (a binder call, so off the main
-     * thread), so that it knows the player that comes next, then switches.
+     * Tells the Home button service first (binder calls, so off the main
+     * thread) which app will show the input: Fire OS's input service shows it
+     * in its own package, and elsewhere the first candidate is the system's TV
+     * app. Then switches.
      */
     private fun switch(found: Target) {
         if (switching?.isActive == true) return
         val app = applicationContext
         switching =
             scope.launch {
-                withContext(Background.work) { RedirectClient.switchesInput(app, found.id) }
                 val fireSwitch = found.fireSwitch
+                val candidates =
+                    withContext(Background.work) {
+                        val intents = fireSwitch?.let(::listOf) ?: SystemIntents.passthroughInput(app, found.id)
+                        RedirectClient.switchesInput(app, found.id, intents.first().component?.packageName)
+                        intents
+                    }
                 val started =
                     if (fireSwitch != null) {
                         SystemIntents.startForegroundService(app, fireSwitch)
                     } else {
-                        SystemIntents.startFirst(
-                            this@InputPromptActivity,
-                            SystemIntents.passthroughInput(app, found.id),
-                        )
+                        SystemIntents.startFirst(this@InputPromptActivity, candidates)
                     }
                 if (!started) {
                     // Not in this scope: finish() below cancels it.
-                    Background.workExecutor.execute { RedirectClient.switchesInput(app, null) }
+                    Background.workExecutor.execute { RedirectClient.switchesInput(app, null, null) }
                     Toast.makeText(app, getString(R.string.inputs_switch_failed, found.title), Toast.LENGTH_LONG).show()
                 }
                 finish()

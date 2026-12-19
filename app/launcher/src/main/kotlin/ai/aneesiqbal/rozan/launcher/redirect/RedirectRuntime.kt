@@ -70,11 +70,12 @@ internal object RedirectRuntime {
             count(redirector.onWindowStateChanged(window.packageName, window.className, contentChangeTypes, windows))
         }
 
-    /** Rozan is about to switch the TV to [inputId], or (null) did not switch after all. */
+    /** Rozan is about to switch the TV to [inputId] in [player], or (null) did not switch after all. */
     fun onRozanSwitchesInput(
         context: Context,
         inputId: String?,
-    ) = synchronized(lock) { inputReturn(context).onSwitching(inputId) }
+        player: String?,
+    ) = synchronized(lock) { inputReturn(context).onSwitching(inputId, player) }
 
     /** [inputId] stopped being connected. Returns true when Rozan should come back now ([InputReturn]). */
     fun onInputUnplugged(
