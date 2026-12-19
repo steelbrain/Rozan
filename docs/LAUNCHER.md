@@ -127,10 +127,11 @@ Limits:
 - Elsewhere, unplugging brings the earlier app back only when one of the
   TV's own apps showed the input.
 
-Tried on a Fire TV Edition TV (Fire OS 8.1.8.6) with a device on HDMI 1:
-the panel showed over an app at once, "Switch" and the automatic switch
-both opened Fire OS's HDMI player, and unplugging brought the app back. Not
-yet tried on other Fire OS versions or on Android TV and Google TV sets.
+Tried on two Fire TV Edition TVs with Fire OS 8.1.8.6, an Amlogic one with
+a device on HDMI 1 and a TCL 85Q550F (MediaTek) with one on HDMI 2: the
+panel showed over an app at once, "Switch" and the automatic switch both
+opened Fire OS's HDMI player, and unplugging brought the app back. Not yet
+tried on other Fire OS versions or on Android TV and Google TV sets.
 
 ## Backdrops
 

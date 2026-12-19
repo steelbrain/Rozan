@@ -13,9 +13,10 @@ All notable changes to this project are documented here. The format follows
   is unplugged while its picture is still on screen, the app that was open
   before comes back. A new setting, "Switch to HDMI devices automatically"
   (off by default), switches without asking. This needs the Home button
-  redirect to be running. Tried on a Fire TV Edition TV with Fire OS
-  8.1.8.6 (HDMI 1); not yet on other Fire OS versions or on Android TV and
-  Google TV sets (docs/LAUNCHER.md, When a device is plugged in).
+  redirect to be running. Tried on two Fire TV Edition TVs with Fire OS
+  8.1.8.6: an Amlogic one (HDMI 1) and a TCL 85Q550F (MediaTek, HDMI 2);
+  not yet on other Fire OS versions or on Android TV and Google TV sets
+  (docs/LAUNCHER.md, When a device is plugged in).
 
 ## [0.1.2] - 2026-12-18
 
