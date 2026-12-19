@@ -111,13 +111,27 @@ internal class SystemTvInputSource private constructor(
          * The system's inputs, or [TvInputSource.None] where there is nothing to
          * switch to: a device without the TV input service, and Fire OS. Fire OS
          * lists a TV's inputs, but sends the passthrough intent to its Live TV
-         * settings, and its own switcher needs an Amazon permission
-         * (docs/research/tv-inputs.md, section 8.4).
+         * settings, and Amazon's switch service is known on one TV only
+         * (docs/research/tv-inputs.md, sections 8.4, 8.6 and 12).
          */
         fun create(context: Context): TvInputSource {
             if (HomeSetupReader.isFireOs(context)) return TvInputSource.None
             val manager = context.getSystemService(TvInputManager::class.java) ?: return TvInputSource.None
             return SystemTvInputSource(context.applicationContext, manager)
+        }
+
+        /**
+         * The input [id] as the system lists it now, Fire OS included (Rozan
+         * switches there through Fire OS's own service), or null if there is
+         * no such input. Off the main thread.
+         */
+        fun read(
+            context: Context,
+            id: String,
+        ): InputRecord? {
+            val manager = context.getSystemService(TvInputManager::class.java) ?: return null
+            val info = manager.getTvInputInfo(id) ?: return null
+            return SystemTvInputSource(context.applicationContext, manager).record(info)
         }
 
         fun kindOf(type: Int): InputKind =

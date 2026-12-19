@@ -27,7 +27,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Launcher settings: the app language, home screen behaviour, the Home button
- * redirect, AirPlay receiver, updates, and about (version, license, source code
+ * redirect, HDMI inputs, AirPlay receiver, updates, and about (version, license, source code
  * repository, open-source notices, backdrop photo credits; the last two open
  * screens of their own). One vertical list of D-pad rows; every change is saved
  * immediately.
@@ -55,6 +55,12 @@ class LauncherSettingsActivity : LocalizedActivity() {
         LanguageRow.bind(items.row(R.string.settings_language))
         buildHomeSection()
         buildHomeButtonSection()
+        items.header(R.string.inputs_title)
+        items.toggle(
+            R.string.settings_auto_switch_inputs,
+            R.string.settings_auto_switch_inputs_summary,
+            { settings.autoSwitchInputs },
+        ) { settings.autoSwitchInputs = it }
         airPlay = AirPlaySection(this, items, withHeader = true)
         buildUpdatesSection()
         buildAboutSection()

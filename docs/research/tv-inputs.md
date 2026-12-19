@@ -1035,17 +1035,34 @@ sections above:
   and follows the next point.
 - **Fire OS** (`amazon.hardware.fire_tv`: Fire TV sticks, the Cube, Fire TV
   Edition and Omni TVs): never the menu. The passthrough intent is reported
-  to land in Live TV's settings on Fire OS 6, 7, 8 and 14, and Amazon's own
-  switcher needs `TUNE_INPUT` (8.4), so the menu could not switch anything.
-  Rozan never has inputs of its own there, so the TV's own list is the only
+  to land in Live TV's settings on Fire OS 6, 7, 8 and 14, and Amazon's
+  player needs `TUNE_INPUT` (8.4). Amazon's switch service (8.6) could
+  switch from the menu, but it is known on one TV only and reaches only
+  ports labelled "HDMI1" to "HDMI4", so only the plug-in prompt below uses
+  it. Rozan never has inputs of its own there, so the TV's own list is the only
   way: the button opens Amazon's inputs view or the Cube's chooser (or a
   `VIEW_INPUTS` handler) where one of them resolves as above. The Inputs
   link opened the Inputs tab on one Fire OS 8.1.8.6 TV (9.3); the other
   Amazon routes are **UNCONFIRMED** (11). The flag is the system feature that
-  `HomeSetupReader.isFireOs` reads. The one reported
-  route for switching inside an app is a `TvView` in its own activity (6.4,
-  8.4), which would make Rozan the player of the HDMI picture without the
+  `HomeSetupReader.isFireOs` reads. A `TvView` in Rozan's own activity
+  (6.4, 8.4) would make Rozan the player of the HDMI picture without the
   CEC routing; it is not built.
+- **Plug-in prompt** (docs/LAUNCHER.md, When a device is plugged in): the
+  Home button redirect's accessibility service, which runs whenever the
+  redirect is on, registers a `TvInputCallback` and remembers each input's
+  state. An HDMI port (`TYPE_HDMI`, passthrough, no parent) whose state
+  becomes `CONNECTED` while the screen is on starts a translucent prompt
+  activity in Rozan's main process; an input whose state leaves `CONNECTED`
+  counts as unplugged. The prompt skips hidden ports and ports no longer
+  connected, and with the "switch automatically" setting on it switches
+  without showing itself. It switches with Amazon's service on Fire OS
+  (8.6), by the port's system label, and with the passthrough intent
+  elsewhere (6). Before switching it tells the redirect process, which
+  takes the first other app's activity after that as the input's player.
+  If the input is unplugged while that player is in front, the redirect
+  opens Rozan's home; an activity of another app, or Rozan's home, ends the
+  wait first. A real plug and unplug have not been seen through
+  `onInputStateChanged` yet (8.6, 11).
 - **Tests**: on the API 36 emulator, the real `TvInputManager` path (list,
   custom name, hidden flag, callbacks, the service-icon rule) runs against
   the test input of 10.1. The passthrough intent is sent through the real

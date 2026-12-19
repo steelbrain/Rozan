@@ -40,6 +40,17 @@ object SystemIntents {
         ComponentName("com.amazon.tv.settings.v2", "com.amazon.tv.settings.v2.tv.network.NetworkActivity")
     private const val FIRE_ACTION_ADD_NETWORK = "com.amazon.device.settings.action.ADD_NETWORK"
 
+    /** Fire OS's input switch service: exported, no permission (docs/research/tv-inputs.md, 8.6). */
+    private val FIRE_INPUT_SWITCH =
+        ComponentName(
+            "com.amazon.tv.inputpreference.service",
+            "com.amazon.tv.inputpreference.service.KaminoInputSwitchService",
+        )
+    private const val FIRE_EXTRA_INPUT_TYPE = "inputType"
+
+    /** Fire OS's number for each HDMI port, keyed by the port's system label (8.6). */
+    private val FIRE_INPUT_TYPES = mapOf("HDMI1" to 2, "HDMI2" to 3, "HDMI3" to 4, "HDMI4" to 10)
+
     /** The system settings app. */
     fun systemSettings(context: Context): List<Intent> {
         val fire = explicit(context, FIRE_SETTINGS, Intent.ACTION_MAIN)
@@ -118,6 +129,53 @@ object SystemIntents {
                 .map { Intent(view).setComponent(ComponentName(it.packageName, it.name)) }
         return system + view
     }
+
+    /**
+     * Fire OS: switches the TV to the HDMI port labelled [label] through
+     * Fire OS's own input switch service, which opens Fire OS's HDMI player
+     * (docs/research/tv-inputs.md, 8.6). Null where there is no such service
+     * or no Fire OS number for [label].
+     */
+    fun fireInputSwitch(
+        context: Context,
+        label: String,
+    ): Intent? {
+        val type = fireInputType(label) ?: return null
+        val intent = Intent().setComponent(FIRE_INPUT_SWITCH).putExtra(FIRE_EXTRA_INPUT_TYPE, type)
+        val pm = context.packageManager
+        val resolved =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.resolveService(intent, PackageManager.ResolveInfoFlags.of(0L))
+            } else {
+                // The int-flags overload is the only one before API 33; deprecated from 33 on.
+                @Suppress("DEPRECATION")
+                pm.resolveService(intent, 0)
+            }
+        return if (resolved != null) intent else null
+    }
+
+    /** Fire OS's number for the HDMI port labelled [label], matched as Fire OS matches it: ignoring case. */
+    private fun fireInputType(label: String): Int? =
+        FIRE_INPUT_TYPES.entries.firstOrNull { it.key.equals(label, ignoreCase = true) }?.value
+
+    /**
+     * Starts [intent]'s foreground service, such as [fireInputSwitch]'s, which
+     * enters the foreground itself. Returns false if the system refused.
+     */
+    fun startForegroundService(
+        context: Context,
+        intent: Intent,
+    ): Boolean =
+        try {
+            context.startForegroundService(intent) != null
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Not allowed to start $intent", e)
+            false
+        } catch (e: IllegalStateException) {
+            // API 31+: a foreground service start from the background, which the prompt never is.
+            Log.w(TAG, "Could not start $intent", e)
+            false
+        }
 
     /**
      * A system input picker as an intent: by component where [query] names one,

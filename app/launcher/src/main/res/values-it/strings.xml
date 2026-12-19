@@ -12,6 +12,9 @@
     <string name="inputs_switch_failed">Rozan non può passare a %1$s su questa TV.</string>
     <string name="inputs_open_system">Apri l\'elenco degli ingressi della TV</string>
     <string name="inputs_picker_failed">Questa TV non consente a Rozan di aprire l\'elenco degli ingressi.</string>
+    <string name="inputs_prompt_message">È stato collegato un dispositivo. Passare a questo ingresso?</string>
+    <string name="inputs_prompt_switch">Passa</string>
+    <string name="inputs_prompt_not_now">Non ora</string>
     <string name="settings_title">Impostazioni</string>
     <string name="settings_language">Lingua</string>
     <string name="settings_language_system">Predefinita di sistema (%1$s)</string>
@@ -38,6 +41,8 @@
     <string name="settings_home_button_adb_note">Sostituisci LIST con l\'output del primo comando. Se l\'output è null, ometti LIST e i due punti che lo seguono.</string>
     <string name="settings_open_stock_home">Apri la schermata Home originale</string>
     <string name="settings_open_stock_home_summary">Rimane visibile finché non apri un\'altra app</string>
+    <string name="settings_auto_switch_inputs">Passa automaticamente ai dispositivi HDMI</string>
+    <string name="settings_auto_switch_inputs_summary">Quando si collega un dispositivo, senza chiedere</string>
     <string name="settings_airplay_enabled">Attiva AirPlay</string>
     <string name="settings_receiver_name">Nome del ricevitore</string>
     <string name="settings_receiver_name_invalid">Il nome non può essere vuoto. È stato mantenuto il nome precedente.</string>

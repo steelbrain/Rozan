@@ -43,6 +43,11 @@ class LauncherSettings(
             prefs.edit { putInt(KEY_BACKDROP_INTERVAL_MINUTES, value) }
         }
 
+    /** Switch to a device plugged into an HDMI port without asking first (inputs/InputPromptActivity). */
+    var autoSwitchInputs: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_SWITCH_INPUTS, false)
+        set(value) = prefs.edit { putBoolean(KEY_AUTO_SWITCH_INPUTS, value) }
+
     /** Idle time before the screensaver, or 0 when it is off (keep-awake disabled). */
     val screensaverDelayMs: Long
         get() =
@@ -59,6 +64,7 @@ class LauncherSettings(
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         const val KEY_SCREENSAVER_MINUTES = "screensaver_minutes"
         const val KEY_BACKDROP_INTERVAL_MINUTES = "backdrop_interval_minutes"
+        const val KEY_AUTO_SWITCH_INPUTS = "auto_switch_inputs"
 
         val SCREENSAVER_CHOICES: List<Int> = listOf(2, 5, 10, 15, 30)
         const val DEFAULT_SCREENSAVER_MINUTES = 5

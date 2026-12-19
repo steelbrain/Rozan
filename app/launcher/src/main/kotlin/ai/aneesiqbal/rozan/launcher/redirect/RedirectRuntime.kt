@@ -27,6 +27,7 @@ import android.os.Bundle
 internal object RedirectRuntime {
     private val lock = Any()
     private var redirector: HomeRedirector? = null
+    private var inputReturn: InputReturn? = null
     private var systemSetup = HomeSetup.NONE
     private var testSetup: HomeSetup? = null
     private var ready = false
@@ -61,8 +62,29 @@ internal object RedirectRuntime {
         synchronized(lock) {
             windowEvents++
             lastWindow = window
+            val inputReturn = inputReturn(context)
+            if (inputReturn.input != null && contentChangeTypes == 0 && windows.isActivity(window)) {
+                inputReturn.onActivity(window)
+            }
             val redirector = redirector(context)
             count(redirector.onWindowStateChanged(window.packageName, window.className, contentChangeTypes, windows))
+        }
+
+    /** Rozan is about to switch the TV to [inputId], or (null) did not switch after all. */
+    fun onRozanSwitchesInput(
+        context: Context,
+        inputId: String?,
+    ) = synchronized(lock) { inputReturn(context).onSwitching(inputId) }
+
+    /** [inputId] stopped being connected. Returns true when Rozan should come back now ([InputReturn]). */
+    fun onInputUnplugged(
+        context: Context,
+        inputId: String,
+        windows: HomeRedirector.Windows,
+    ): Boolean =
+        synchronized(lock) {
+            val inputReturn = inputReturn(context)
+            inputReturn.input == inputId && inputReturn.onUnplugged(inputId, windows.activeWindowPackage())
         }
 
     fun onHomePressed(
@@ -121,6 +143,9 @@ internal object RedirectRuntime {
         if (action == HomeRedirector.Action.START_ROZAN) redirects++
         return action
     }
+
+    private fun inputReturn(context: Context): InputReturn =
+        inputReturn ?: InputReturn(HomeSetupReader.rozanHome(context)).also { inputReturn = it }
 
     private fun redirector(context: Context): HomeRedirector =
         redirector ?: HomeRedirector(HomeSetupReader.rozanHome(context)).also {

@@ -89,6 +89,41 @@ on a Fire TV Stick or Cube, or on an Android TV or Google TV set, yet.
   HDMI 2 on this TV." (with the input's name) and, where the TV has its own
   input list, offers "Open the TV's input list".
 
+### When a device is plugged in
+
+When a device is plugged into one of the TV's HDMI ports, Rozan shows a
+panel in the top right corner, over whatever is on screen: the input's
+name, "A device was connected. Switch to it?", "Switch" and "Not now".
+
+- "Switch" opens the input in the TV's own player, as choosing it in the
+  TV's input list would. On Fire TV that is Fire OS's HDMI player.
+- "Not now", Back or Home closes the panel. It also goes away by itself
+  when the device is unplugged first.
+- When the device is unplugged while its picture is on screen, Rozan's home
+  screen comes back. If another app or Rozan's home screen was opened in
+  the meantime, nothing changes.
+- With "Switch to HDMI devices automatically" on (Settings, Inputs; off by
+  default), Rozan switches without showing the panel.
+
+Limits:
+
+- It works only while the Home button redirect is on and running (the
+  "Home button" row reads "On", [Home button](#home-button)): the redirect's
+  accessibility service is what follows the ports. Where Rozan is the
+  system's home app and the redirect is off, nothing happens.
+- Only HDMI ports count, and only while the screen is on. Ports hidden in
+  the TV's settings are left out. A device found over HDMI-CEC does not
+  bring the panel up by itself; its port does.
+- Unplugging goes back to Rozan's home screen, not to the app that was open
+  before the switch.
+- On Fire TV, Rozan asks Fire OS's own input service to switch, and that
+  service knows the ports by their system names "HDMI1" to "HDMI4". A port
+  Fire OS names otherwise gets no panel.
+
+Fire OS's input service switched a Fire TV Edition TV (Fire OS 8.1.8.6) to
+HDMI 1 when started from adb. The panel, the automatic switch and the way
+back have not been tried on a TV yet.
+
 ## Backdrops
 
 The backdrop is one of 24 landscape photos that come with the app, all
@@ -135,6 +170,7 @@ forward.
 | Home screen | "Keep screen awake" | On | On, Off |
 | Home screen | "Screensaver after" | 5 minutes | 2, 5, 10, 15 or 30 minutes; greyed out with "Turn on Keep screen awake to use the screensaver" while "Keep screen awake" is off |
 | Home screen | "Change backdrop every" | 10 minutes | 5, 10, 15, 30 or 60 minutes |
+| Inputs | "Switch to HDMI devices automatically" | Off | On, Off; [When a device is plugged in](#when-a-device-is-plugged-in) |
 | AirPlay | "Enable AirPlay" | On | On, Off |
 | AirPlay | "Receiver name" | Four random fruit names, such as "Lychee Huckleberry Gooseberry Kumquat" | Any name, cut to 63 bytes; an empty name is refused |
 | AirPlay | "Wake TV when someone connects" | On | On, Off |

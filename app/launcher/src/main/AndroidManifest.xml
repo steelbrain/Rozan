@@ -111,6 +111,20 @@
         <activity
             android:name=".BackdropCreditsActivity"
             android:exported="false" />
+        <!--
+          The HDMI prompt, which the Home button service starts over any app when
+          a device is plugged in. Its own task, so that the app underneath stays
+          on screen behind it and is what comes back when it closes.
+        -->
+        <activity
+            android:name=".inputs.InputPromptActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:taskAffinity="${applicationId}.inputs.prompt"
+            android:theme="@style/Theme.Rozan.Prompt" />
 
         <!--
           Home button redirect (research doc, section 6). The service, its

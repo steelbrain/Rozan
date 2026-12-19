@@ -12,6 +12,9 @@
     <string name="inputs_switch_failed">Rozan не может переключить этот телевизор на %1$s.</string>
     <string name="inputs_open_system">Открыть список входов телевизора</string>
     <string name="inputs_picker_failed">Этот телевизор не позволяет Rozan открыть список входов.</string>
+    <string name="inputs_prompt_message">Подключено устройство. Переключиться на этот вход?</string>
+    <string name="inputs_prompt_switch">Переключить</string>
+    <string name="inputs_prompt_not_now">Не сейчас</string>
     <string name="settings_title">Настройки</string>
     <string name="settings_language">Язык</string>
     <string name="settings_language_system">Системные настройки по умолчанию (%1$s)</string>
@@ -38,6 +41,8 @@
     <string name="settings_home_button_adb_note">Замените LIST тем, что выведет первая команда. Если она выведет null, уберите LIST и двоеточие после него.</string>
     <string name="settings_open_stock_home">Открыть стандартный главный экран</string>
     <string name="settings_open_stock_home_summary">Остаётся открытым, пока вы не откроете другое приложение</string>
+    <string name="settings_auto_switch_inputs">Автоматически переключаться на устройства HDMI</string>
+    <string name="settings_auto_switch_inputs_summary">При подключении устройства, без вопроса</string>
     <string name="settings_airplay_enabled">Включить AirPlay</string>
     <string name="settings_receiver_name">Имя приёмника</string>
     <string name="settings_receiver_name_invalid">Имя не может быть пустым. Сохранено прежнее имя.</string>

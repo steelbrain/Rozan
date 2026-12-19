@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The HDMI prompt: placed like the inputs menu, below where the Inputs button sits on the home
+  screen. Merged into the window's content frame, which places it.
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <LinearLayout
+        android:id="@+id/input_prompt_panel"
+        android:layout_width="@dimen/inputs_panel_width"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="@dimen/inputs_panel_top"
+        android:layout_marginEnd="@dimen/rozan_safe_horizontal"
+        android:background="@drawable/options_panel_background"
+        android:elevation="@dimen/options_panel_elevation"
+        android:orientation="vertical"
+        android:padding="@dimen/options_panel_padding"
+        android:visibility="invisible">
+
+        <TextView
+            android:id="@+id/input_prompt_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:paddingHorizontal="@dimen/rozan_row_padding_horizontal"
+            android:paddingTop="@dimen/input_prompt_gap"
+            android:textAppearance="@style/TextAppearance.Rozan.SectionHeader" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/rozan_row_padding_horizontal"
+            android:paddingVertical="@dimen/input_prompt_gap"
+            android:text="@string/inputs_prompt_message"
+            android:textColor="@color/rozan_text_secondary"
+            android:textSize="@dimen/input_prompt_message_text" />
+
+        <ai.aneesiqbal.rozan.ui.SettingsRowView
+            android:id="@+id/input_prompt_switch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <ai.aneesiqbal.rozan.ui.SettingsRowView
+            android:id="@+id/input_prompt_dismiss"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+</merge>

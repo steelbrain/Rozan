@@ -23,6 +23,7 @@ class LauncherSettingsTest {
         assertEquals(10, settings.backdropIntervalMinutes)
         assertEquals(5 * 60_000L, settings.screensaverDelayMs)
         assertEquals(10 * 60_000L, settings.backdropIntervalMs)
+        assertFalse(settings.autoSwitchInputs)
     }
 
     @Test
@@ -30,11 +31,13 @@ class LauncherSettingsTest {
         settings.keepScreenOn = false
         settings.screensaverMinutes = 15
         settings.backdropIntervalMinutes = 30
+        settings.autoSwitchInputs = true
 
         val reread = LauncherSettings(prefs)
         assertFalse(reread.keepScreenOn)
         assertEquals(15, reread.screensaverMinutes)
         assertEquals(30, reread.backdropIntervalMinutes)
+        assertTrue(reread.autoSwitchInputs)
     }
 
     @Test

@@ -12,6 +12,9 @@
     <string name="inputs_switch_failed">このテレビでは Rozan から %1$s に切り替えられません。</string>
     <string name="inputs_open_system">テレビの入力一覧を開く</string>
     <string name="inputs_picker_failed">このテレビでは Rozan から入力一覧を開けません。</string>
+    <string name="inputs_prompt_message">機器が接続されました。この入力に切り替えますか？</string>
+    <string name="inputs_prompt_switch">切り替える</string>
+    <string name="inputs_prompt_not_now">今はしない</string>
     <string name="settings_title">設定</string>
     <string name="settings_language">言語</string>
     <string name="settings_language_system">システムのデフォルト（%1$s）</string>
@@ -38,6 +41,8 @@
     <string name="settings_home_button_adb_note">LIST は最初のコマンドの出力に置き換えてください。出力が null の場合は、LIST とその後のコロンを省いてください。</string>
     <string name="settings_open_stock_home">標準のホーム画面を開く</string>
     <string name="settings_open_stock_home_summary">別のアプリを開くまでそのまま表示されます</string>
+    <string name="settings_auto_switch_inputs">HDMI 機器に自動で切り替える</string>
+    <string name="settings_auto_switch_inputs_summary">機器が接続されたら、確認せずに切り替えます</string>
     <string name="settings_airplay_enabled">AirPlay を有効にする</string>
     <string name="settings_receiver_name">レシーバー名</string>
     <string name="settings_receiver_name_invalid">名前は空にできません。以前の名前のままです。</string>

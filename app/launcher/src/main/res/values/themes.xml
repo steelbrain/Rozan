@@ -9,4 +9,11 @@
         <item name="android:windowDisablePreview">true</item>
         <item name="android:windowContentTransitions">false</item>
     </style>
+
+    <!-- The HDMI prompt (inputs/InputPromptActivity): a panel over whatever is on screen. -->
+    <style name="Theme.Rozan.Prompt" parent="Theme.Rozan">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>

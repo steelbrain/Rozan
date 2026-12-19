@@ -12,6 +12,9 @@
     <string name="inputs_switch_failed">Rozan 无法在这台电视上切换到 %1$s。</string>
     <string name="inputs_open_system">打开电视的输入端口列表</string>
     <string name="inputs_picker_failed">这台电视不允许 Rozan 打开它的输入端口列表。</string>
+    <string name="inputs_prompt_message">已连接一台设备。要切换到这个输入端口吗？</string>
+    <string name="inputs_prompt_switch">切换</string>
+    <string name="inputs_prompt_not_now">暂不</string>
     <string name="settings_title">设置</string>
     <string name="settings_language">语言</string>
     <string name="settings_language_system">系统默认设置（%1$s）</string>
@@ -38,6 +41,8 @@
     <string name="settings_home_button_adb_note">将 LIST 替换为第一条命令输出的内容。如果输出为 null，请省略 LIST 及其后的冒号。</string>
     <string name="settings_open_stock_home">打开自带主屏幕</string>
     <string name="settings_open_stock_home_summary">停留在那里，直到您打开其他应用</string>
+    <string name="settings_auto_switch_inputs">自动切换到 HDMI 设备</string>
+    <string name="settings_auto_switch_inputs_summary">连接设备后直接切换，不先询问</string>
     <string name="settings_airplay_enabled">启用 AirPlay</string>
     <string name="settings_receiver_name">接收器名称</string>
     <string name="settings_receiver_name_invalid">名称不能为空。已保留之前的名称。</string>

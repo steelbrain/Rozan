@@ -1,6 +1,8 @@
 package ai.aneesiqbal.rozan.launcher.redirect
 
 import ai.aneesiqbal.rozan.launcher.HomeActivity
+import ai.aneesiqbal.rozan.launcher.inputs.InputPromptActivity
+import ai.aneesiqbal.rozan.launcher.inputs.PlugWatcher
 import android.accessibilityservice.AccessibilityService
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
@@ -10,6 +12,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.PowerManager
 import android.os.UserManager
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
@@ -26,12 +29,18 @@ import androidx.tracing.trace
  * Runs in the `:redirect` process, so a crash of Rozan's UI cannot take it
  * down, and is direct-boot aware so the system binds it before the user is
  * unlocked; it does nothing until [Intent.ACTION_USER_UNLOCKED] (6.3).
+ *
+ * Being always running, it also follows the TV's HDMI ports ([PlugWatcher]):
+ * it asks whether to switch to a device that was just plugged in
+ * ([InputPromptActivity]), and brings Rozan back when the device Rozan
+ * switched to goes away while the TV's player still shows it ([InputReturn]).
  */
 class HomeRedirectService :
     AccessibilityService(),
     HomeRedirector.Windows {
     private val receivers = ArrayList<BroadcastReceiver>()
     private val activityCache = HashMap<ActivityId, Boolean>()
+    private var plugs: PlugWatcher? = null
     private var unlocked = false
     private var fireOs = false
 
@@ -76,6 +85,26 @@ class HomeRedirectService :
         }
         RedirectRuntime.setReady(true)
         probeIfStockHomeIsShowing()
+        plugs = PlugWatcher.start(this, ::onPlugged, ::onUnplugged)
+    }
+
+    /** A device became ready on an HDMI port: ask whether to switch to it, unless the screen is off. */
+    private fun onPlugged(inputId: String) {
+        if (!getSystemService(PowerManager::class.java).isInteractive) return
+        val prompt =
+            Intent(this, InputPromptActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(InputPromptActivity.EXTRA_INPUT_ID, inputId)
+        try {
+            startActivity(prompt)
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "Could not ask about $inputId", e)
+        }
+    }
+
+    /** An input stopped being connected: if Rozan switched to it and its player is in front, come back. */
+    private fun onUnplugged(inputId: String) {
+        if (RedirectRuntime.onInputUnplugged(this, inputId, this)) startRozan()
     }
 
     private fun evaluate() = RedirectRuntime.applySystemSetup(this, HomeSetupReader.read(this))
@@ -106,6 +135,8 @@ class HomeRedirectService :
         RedirectRuntime.setReady(false)
         receivers.forEach(::unregisterReceiver)
         receivers.clear()
+        plugs?.close()
+        plugs = null
         unlocked = false
     }
 

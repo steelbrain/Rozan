@@ -1,5 +1,6 @@
 package ai.aneesiqbal.rozan.launcher.redirect
 
+import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_INPUT_ID
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_LAST_ACTIVITY
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_LAST_WINDOW
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_READY
@@ -13,6 +14,7 @@ import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.METHOD_OPENS_PICKE
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.METHOD_PICKER_FAILED
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.METHOD_STATUS
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.METHOD_STAY
+import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.METHOD_SWITCHES_INPUT
 import android.content.ComponentName
 import android.content.Context
 import android.os.Bundle
@@ -65,6 +67,23 @@ object RedirectClient {
     /** No picker opened after [opensPicker]. */
     fun pickerFailed(context: Context) {
         if (isEnabled(context)) call(context, METHOD_PICKER_FAILED)
+    }
+
+    /**
+     * Rozan is about to switch the TV to [inputId], so that the service
+     * brings Rozan back when the device on it goes away ([InputReturn]); call
+     * before switching, and again with null if the switch did not start.
+     */
+    fun switchesInput(
+        context: Context,
+        inputId: String?,
+    ) {
+        if (isEnabled(
+                context,
+            )
+        ) {
+            call(context, METHOD_SWITCHES_INPUT, Bundle().apply { putString(KEY_INPUT_ID, inputId) })
+        }
     }
 
     /** The service's state, or null if the `:redirect` process could not be reached. */

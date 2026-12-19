@@ -1,5 +1,6 @@
 package ai.aneesiqbal.rozan.launcher.redirect
 
+import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_INPUT_ID
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_STOCK_HOME
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_STOCK_PACKAGE
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.METHOD_CRASH
@@ -7,6 +8,7 @@ import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.METHOD_OPENS_PICKE
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.METHOD_PICKER_FAILED
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.METHOD_STATUS
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.METHOD_STAY
+import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.METHOD_SWITCHES_INPUT
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.METHOD_TEST_SETUP
 import android.content.ContentProvider
 import android.content.ContentValues
@@ -47,6 +49,11 @@ class RedirectProvider : ContentProvider() {
 
             METHOD_PICKER_FAILED -> {
                 RedirectRuntime.onRozanPickerFailed(context)
+                null
+            }
+
+            METHOD_SWITCHES_INPUT -> {
+                RedirectRuntime.onRozanSwitchesInput(context, extras?.getString(KEY_INPUT_ID))
                 null
             }
 

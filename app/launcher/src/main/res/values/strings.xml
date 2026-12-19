@@ -24,6 +24,13 @@
     <!-- Shown when the TV's own input list will not open for Rozan: from the Inputs button, which then
          goes away, or from the menu. -->
     <string name="inputs_picker_failed">This TV doesn\'t let Rozan open its input list.</string>
+    <!-- A small panel over whatever is on screen when a device is plugged into one of the TV's HDMI inputs.
+         Its heading is the input's name, such as HDMI 2. -->
+    <string name="inputs_prompt_message">A device was connected. Switch to it?</string>
+    <!-- Button: switch the TV to that input. -->
+    <string name="inputs_prompt_switch">Switch</string>
+    <!-- Button: close the panel and stay on what is on screen. -->
+    <string name="inputs_prompt_not_now">Not now</string>
 
     <!-- Launcher settings -->
     <string name="settings_title">Settings</string>
@@ -54,6 +61,9 @@
     <string name="settings_home_button_adb_note">Replace LIST with what the first command prints. If it prints null, leave out LIST and the colon after it.</string>
     <string name="settings_open_stock_home">Open the stock home screen</string>
     <string name="settings_open_stock_home_summary">Stays there until you open another app</string>
+    <!-- Under the Inputs heading (inputs_title). When off, Rozan asks first (inputs_prompt_message). -->
+    <string name="settings_auto_switch_inputs">Switch to HDMI devices automatically</string>
+    <string name="settings_auto_switch_inputs_summary">When a device is connected, without asking first</string>
     <string name="settings_section_airplay" translatable="false">AirPlay</string>
     <string name="settings_airplay_enabled">Enable AirPlay</string>
     <string name="settings_receiver_name">Receiver name</string>
