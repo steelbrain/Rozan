@@ -22,6 +22,9 @@ All notable changes to this project are documented here. The format follows
 - A new AirPlay receiver name is three random fruit names instead of
   four, so it is shorter to read in the AirPlay menu. Receivers that
   already have a name keep it.
+- Rozan's icon no longer has a dark square behind the sunrise. The Fire TV
+  home shows a sideloaded app's icon on a grey tile, where the square looked
+  like a box between grey bars; the sunrise now sits on the grey itself.
 
 ## [0.1.2] - 2026-12-18
 
