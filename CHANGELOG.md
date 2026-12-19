@@ -18,6 +18,11 @@ All notable changes to this project are documented here. The format follows
   not yet on other Fire OS versions or on Android TV and Google TV sets
   (docs/LAUNCHER.md, When a device is plugged in).
 
+### Changed
+- A new AirPlay receiver name is three random fruit names instead of
+  four, so it is shorter to read in the AirPlay menu. Receivers that
+  already have a name keep it.
+
 ## [0.1.2] - 2026-12-18
 
 ### Fixed

@@ -73,7 +73,7 @@ fails, note the time, what the sender showed (a screenshot helps), and keep
 
 | # | Do | Expect |
 | --- | --- | --- |
-| 1 | Mac: Control Center > Screen Mirroring. iPhone: Control Center > Screen Mirroring. | The receiver's name is listed. On a TV, the name is under Receiver name in the AirPlay settings (the AirPlay tile on the home screen); it is four fruit names unless changed. |
+| 1 | Mac: Control Center > Screen Mirroring. iPhone: Control Center > Screen Mirroring. | The receiver's name is listed. On a TV, the name is under Receiver name in the AirPlay settings (the AirPlay tile on the home screen); it is three fruit names unless changed; four if an earlier version named it. |
 | 2 | Open Music, then its AirPlay (audio output) button. | The receiver is listed. |
 
 ### Mirroring with a code

@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 
 class DeviceNamesTest {
     @Test
-    fun `random names have four distinct fruits`() {
+    fun `random names have three distinct fruits`() {
         repeat(1_000) { seed ->
             val words = DeviceNames.random(Random(seed)).split(" ")
             assertEquals(DeviceNames.WORD_COUNT, words.size)

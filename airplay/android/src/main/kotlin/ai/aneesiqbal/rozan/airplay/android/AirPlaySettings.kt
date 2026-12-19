@@ -36,7 +36,7 @@ public class AirPlaySettings(
 
     /**
      * Name shown in the AirPlay menu on Apple devices. Generated on first use as
-     * four random fruit names and stored, so it stays the same across restarts.
+     * three random fruit names and stored, so it stays the same across restarts.
      */
     public var deviceName: String
         get() {

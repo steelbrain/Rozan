@@ -181,7 +181,7 @@ forward.
 | Home screen | "Change backdrop every" | 10 minutes | 5, 10, 15, 30 or 60 minutes |
 | Inputs | "Switch to HDMI devices automatically" | Off | On, Off; [When a device is plugged in](#when-a-device-is-plugged-in) |
 | AirPlay | "Enable AirPlay" | On | On, Off |
-| AirPlay | "Receiver name" | Four random fruit names, such as "Lychee Huckleberry Gooseberry Kumquat" | Any name, cut to 63 bytes; an empty name is refused |
+| AirPlay | "Receiver name" | Three random fruit names, such as "Lychee Huckleberry Gooseberry" | Any name, cut to 63 bytes; an empty name is refused |
 | AirPlay | "Wake TV when someone connects" | On | On, Off |
 | Updates | "Update automatically" | Off | On, Off |
 

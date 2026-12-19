@@ -83,14 +83,14 @@ comes first in the AirPlay settings, above any other warning.
 | In Rozan | In Rozan AirPlay | Default | What it does |
 | --- | --- | --- | --- |
 | "Enable AirPlay" | "AirPlay receiver" | On | Turns the receiver on or off. While it is on, the receiver also starts when the device starts. |
-| "Receiver name" | "Receiver name" | Four random fruit names | The name Macs and iPhones list. |
+| "Receiver name" | "Receiver name" | Three random fruit names | The name Macs and iPhones list. |
 | "Wake TV when someone connects" | "Wake TV on connect" | On | Wakes the device when a Mac or iPhone asks for a code. |
 | "Show over other apps" | "Show over other apps" | Set over adb | Shows whether the code and mirroring can appear over other apps. |
 
 ### Receiver name
 
-On first start the app picks four random fruit names, such as "Blackberry
-Kumquat Melon Kiwi", and keeps them until you change the name. A long name
+On first start the app picks three random fruit names, such as "Blackberry
+Kumquat Melon", and keeps them until you change the name. A long name
 is shortened. An empty name is not saved and the previous name stays;
 Rozan's settings then say "The name can't be empty. The previous name was
 kept."

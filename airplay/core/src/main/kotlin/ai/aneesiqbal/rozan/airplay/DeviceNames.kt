@@ -3,15 +3,15 @@ package ai.aneesiqbal.rozan.airplay
 import kotlin.random.Random
 
 /**
- * Default receiver names: four distinct fruit names, e.g. "Mango Kiwi Plum Fig".
+ * Default receiver names: three distinct fruit names, e.g. "Mango Kiwi Plum".
  *
  * The name is what people see in the AirPlay menu on their Mac or iPhone, so it
  * must be short, readable and unlikely to collide with a neighbour's receiver.
- * 48 words taken 4 at a time give about 4.7 million ordered names.
+ * 48 words taken 3 at a time give about 104,000 ordered names.
  */
 public object DeviceNames {
     /** Number of words in a generated name. */
-    public const val WORD_COUNT: Int = 4
+    public const val WORD_COUNT: Int = 3
 
     /** Longest name accepted for a receiver (DNS-SD instance labels are limited to 63 bytes). */
     public const val MAX_LENGTH_BYTES: Int = 63
