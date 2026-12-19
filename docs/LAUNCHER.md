@@ -99,9 +99,12 @@ name, "A device was connected. Switch to it?", "Switch" and "Not now".
   TV's input list would. On Fire TV that is Fire OS's HDMI player.
 - "Not now", Back or Home closes the panel. It also goes away by itself
   when the device is unplugged first.
-- When the device is unplugged while its picture is on screen, Rozan's home
-  screen comes back. If another app or Rozan's home screen was opened in
-  the meantime, nothing changes.
+- When the device is unplugged while its picture is on screen, the app that
+  was open before the switch comes back, opened the way its tile on the
+  home screen opens it, which usually returns to where you left it. It is
+  Rozan's home screen when the switch started there, came from another
+  input, or that app can't be opened. If another app or Rozan's home screen
+  was opened after the switch, nothing changes.
 - With "Switch to HDMI devices automatically" on (Settings, Inputs; off by
   default), Rozan switches without showing the panel.
 
@@ -114,11 +117,11 @@ Limits:
 - Only HDMI ports count, and only while the screen is on. Ports hidden in
   the TV's settings are left out. A device found over HDMI-CEC does not
   bring the panel up by itself; its port does.
-- Unplugging goes back to Rozan's home screen, not to the app that was open
-  before the switch.
 - On Fire TV, Rozan asks Fire OS's own input service to switch, and that
   service knows the ports by their system names "HDMI1" to "HDMI4". A port
   Fire OS names otherwise gets no panel.
+- Elsewhere, unplugging brings the earlier app back only when one of the
+  TV's own apps showed the input.
 
 Fire OS's input service switched a Fire TV Edition TV (Fire OS 8.1.8.6) to
 HDMI 1 when started from adb. The panel, the automatic switch and the way

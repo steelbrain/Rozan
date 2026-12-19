@@ -10,8 +10,8 @@ All notable changes to this project are documented here. The format follows
 - When a device is plugged into one of the TV's HDMI ports, Rozan asks
   whether to switch to it, over whatever is on screen, and switches with
   the TV's own player (on Fire TV, Fire OS's HDMI player). When the device
-  is unplugged while its picture is still on screen, Rozan's home screen
-  comes back. A new setting, "Switch to HDMI devices automatically" (off by
+  is unplugged while its picture is still on screen, the app that was open
+  before comes back. A new setting, "Switch to HDMI devices automatically" (off by
   default), switches without asking. This needs the Home button redirect to
   be running. Fire OS's input service switched a Fire TV Edition TV with
   Fire OS 8.1.8.6 to HDMI 1 from adb; the prompt itself has not been tried

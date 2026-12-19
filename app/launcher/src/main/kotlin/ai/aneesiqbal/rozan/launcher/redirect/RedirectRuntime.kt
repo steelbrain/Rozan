@@ -62,10 +62,7 @@ internal object RedirectRuntime {
         synchronized(lock) {
             windowEvents++
             lastWindow = window
-            val inputReturn = inputReturn(context)
-            if (inputReturn.input != null && contentChangeTypes == 0 && windows.isActivity(window)) {
-                inputReturn.onActivity(window)
-            }
+            if (contentChangeTypes == 0 && windows.isActivity(window)) inputReturn(context).onActivity(window)
             val redirector = redirector(context)
             count(redirector.onWindowStateChanged(window.packageName, window.className, contentChangeTypes, windows))
         }
@@ -77,15 +74,15 @@ internal object RedirectRuntime {
         player: String?,
     ) = synchronized(lock) { inputReturn(context).onSwitching(inputId, player) }
 
-    /** [inputId] stopped being connected. Returns true when Rozan should come back now ([InputReturn]). */
+    /** [inputId] stopped being connected. Returns the package to bring back now, or null ([InputReturn]). */
     fun onInputUnplugged(
         context: Context,
         inputId: String,
         windows: HomeRedirector.Windows,
-    ): Boolean =
+    ): String? =
         synchronized(lock) {
             val inputReturn = inputReturn(context)
-            inputReturn.input == inputId && inputReturn.onUnplugged(inputId, windows.activeWindowPackage())
+            if (inputReturn.input == inputId) inputReturn.onUnplugged(inputId, windows.activeWindowPackage()) else null
         }
 
     fun onHomePressed(

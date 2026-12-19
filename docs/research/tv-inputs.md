@@ -1063,9 +1063,16 @@ sections above:
   app that resolves the intent (with only the plain intent left, no
   package, and Rozan does not come back). Windows before the player's do
   not count, since the app under the prompt regains focus when the prompt
-  closes. If the input is unplugged while the player is in front, the
-  redirect opens Rozan's home; once the player has shown, an activity of
-  another app, or Rozan's home, ends the wait. A real plug and unplug have not been seen through
+  closes. The redirect keeps the package of the last activity in front
+  (Rozan's home counts, its other screens such as the prompt do not), and a
+  switch keeps the one from before it. If the input is unplugged while the
+  player is in front, the redirect starts that package's launch intent
+  (leanback first) with `FLAG_ACTIVITY_RESET_TASK_IF_NEEDED`, as a launcher
+  does, which brings an existing task to the front. Rozan's home comes
+  instead when the app was Rozan, was the player itself (one input to
+  another), is unknown, or has no launch intent or fails to start. Once the
+  player has shown, an activity of another app, or Rozan's home, ends the
+  wait. A real plug and unplug have not been seen through
   `onInputStateChanged` yet (8.6, 11).
 - **Tests**: on the API 36 emulator, the real `TvInputManager` path (list,
   custom name, hidden flag, callbacks, the service-icon rule) runs against

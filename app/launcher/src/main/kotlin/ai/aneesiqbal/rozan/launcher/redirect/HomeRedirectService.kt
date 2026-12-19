@@ -1,6 +1,7 @@
 package ai.aneesiqbal.rozan.launcher.redirect
 
 import ai.aneesiqbal.rozan.launcher.HomeActivity
+import ai.aneesiqbal.rozan.launcher.SystemIntents
 import ai.aneesiqbal.rozan.launcher.inputs.InputPromptActivity
 import ai.aneesiqbal.rozan.launcher.inputs.PlugWatcher
 import android.accessibilityservice.AccessibilityService
@@ -32,8 +33,9 @@ import androidx.tracing.trace
  *
  * Being always running, it also follows the TV's HDMI ports ([PlugWatcher]):
  * it asks whether to switch to a device that was just plugged in
- * ([InputPromptActivity]), and brings Rozan back when the device Rozan
- * switched to goes away while the TV's player still shows it ([InputReturn]).
+ * ([InputPromptActivity]), and brings back the app that was open before when
+ * the device Rozan switched to goes away while the TV's player still shows it
+ * ([InputReturn]).
  */
 class HomeRedirectService :
     AccessibilityService(),
@@ -102,9 +104,24 @@ class HomeRedirectService :
         }
     }
 
-    /** An input stopped being connected: if Rozan switched to it and its player is in front, come back. */
+    /**
+     * An input stopped being connected: if Rozan switched to it and its player
+     * is in front, reopen the app that was in front before, the way a launcher
+     * opens it, which brings back its task as the user left it. Rozan's home
+     * when that app is Rozan or cannot be opened.
+     */
     private fun onUnplugged(inputId: String) {
-        if (RedirectRuntime.onInputUnplugged(this, inputId, this)) startRozan()
+        val back = RedirectRuntime.onInputUnplugged(this, inputId, this) ?: return
+        val launch =
+            if (back == packageName) {
+                null
+            } else {
+                packageManager.getLeanbackLaunchIntentForPackage(back) ?: packageManager.getLaunchIntentForPackage(back)
+            }
+        val opened =
+            launch != null &&
+                SystemIntents.startFirst(this, listOf(launch.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)))
+        if (!opened) startRozan()
     }
 
     private fun evaluate() = RedirectRuntime.applySystemSetup(this, HomeSetupReader.read(this))
