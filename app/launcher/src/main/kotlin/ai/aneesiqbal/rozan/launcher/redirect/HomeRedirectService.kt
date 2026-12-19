@@ -106,12 +106,12 @@ class HomeRedirectService :
 
     /**
      * An input stopped being connected: if Rozan switched to it and its player
-     * is in front, reopen the app that was in front before, the way a launcher
+     * is still in front ([InputReturn]), reopen the app that was in front before, the way a launcher
      * opens it, which brings back its task as the user left it. Rozan's home
      * when that app is Rozan or cannot be opened.
      */
     private fun onUnplugged(inputId: String) {
-        val back = RedirectRuntime.onInputUnplugged(this, inputId, this) ?: return
+        val back = RedirectRuntime.onInputUnplugged(this, inputId) ?: return
         val launch =
             if (back == packageName) {
                 null

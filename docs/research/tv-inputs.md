@@ -1075,16 +1075,21 @@ sections above:
   package, and Rozan does not come back). Windows before the player's do
   not count, since the app under the prompt regains focus when the prompt
   closes. The redirect keeps the package of the last activity in front
-  (Rozan's home counts, its other screens such as the prompt do not), and a
-  switch keeps the one from before it. If the input is unplugged while the
-  player is in front, the redirect starts that package's launch intent
+  (the prompt does not count), and a switch keeps the one from before it.
+  If the input is unplugged while the player is still the last activity in
+  front, the redirect starts that package's launch intent
   (leanback first) with `FLAG_ACTIVITY_RESET_TASK_IF_NEEDED`, as a launcher
   does, which brings an existing task to the front. Rozan's home comes
   instead when the app was Rozan, was the player itself (one input to
   another), is unknown, or has no launch intent or fails to start. Once the
-  player has shown, an activity of another app, or Rozan's home, ends the
-  wait. On the TV of 8.6, a plug and an unplug reach the callback as
-  `CONNECTED` and `CONNECTED_STANDBY`; a bouncing cable gives a plug, an
+  player has shown, any other activity but the prompt (Rozan's home and
+  AirPlay screen included) ends the wait. The active window cannot stand in
+  for this: on the TV of 8.6 the player's no-signal dialog appears about
+  50 ms before the hot-plug event, and at the unplug the accessibility
+  windows list showed the player's window not active, or active with no
+  readable package, in four rounds out of four. On the TV of 8.6, a plug
+  and an unplug reach the callback as `CONNECTED` and
+  `CONNECTED_STANDBY`; a bouncing cable gives a plug, an
   unplug and a plug, so the panel can show, close and show again, and with
   the automatic switch on, Rozan can switch, go back and switch again,
   ending on the input. There is no debounce (no timers, AGENTS.md).

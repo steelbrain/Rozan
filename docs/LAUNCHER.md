@@ -106,8 +106,8 @@ now".
   was open before the switch comes back, opened the way its tile on the
   home screen opens it, which usually returns to where you left it. It is
   Rozan's home screen when the switch started there, came from another
-  input, or that app can't be opened. If another app or Rozan's home screen
-  was opened after the switch, nothing changes.
+  input, or that app can't be opened. If another app, Rozan's home screen
+  or AirPlay mirroring was opened after the switch, nothing changes.
 - With "Switch to HDMI devices automatically" on (Settings, Inputs; off by
   default), Rozan switches without showing the panel.
 

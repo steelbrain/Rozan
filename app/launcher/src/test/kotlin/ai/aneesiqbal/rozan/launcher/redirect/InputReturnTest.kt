@@ -11,11 +11,12 @@ import kotlin.test.assertNull
 class InputReturnTest {
     private val rozan = ActivityId(ROZAN, "$ROZAN.HomeActivity")
     private val prompt = ActivityId(ROZAN, "$ROZAN.inputs.InputPromptActivity")
+    private val mirror = ActivityId(ROZAN, "ai.aneesiqbal.rozan.airplay.android.ui.MirrorActivity")
     private val firePlayer = ActivityId(FIRE_INPUTS, "$FIRE_INPUTS.player.PassthroughPlayerActivity")
     private val netflix = ActivityId(NETFLIX, "$NETFLIX.MainActivity")
     private val youtube = ActivityId(YOUTUBE, "$YOUTUBE.MainActivity")
 
-    private val inputReturn = InputReturn(rozan)
+    private val inputReturn = InputReturn(prompt)
 
     /** The prompt shows over [under], Switch is pressed, the prompt closes and the player opens. */
     private fun switchFrom(under: ActivityId) {
@@ -31,7 +32,7 @@ class InputReturnTest {
     fun `goes back to the app that was open before the switch`() {
         switchFrom(netflix)
 
-        assertEquals(NETFLIX, inputReturn.onUnplugged(HDMI2, FIRE_INPUTS))
+        assertEquals(NETFLIX, inputReturn.onUnplugged(HDMI2))
         assertNull(inputReturn.input)
     }
 
@@ -39,7 +40,7 @@ class InputReturnTest {
     fun `goes back to Rozan's home when the switch started there`() {
         switchFrom(rozan)
 
-        assertEquals(ROZAN, inputReturn.onUnplugged(HDMI2, FIRE_INPUTS))
+        assertEquals(ROZAN, inputReturn.onUnplugged(HDMI2))
     }
 
     @Test
@@ -47,7 +48,7 @@ class InputReturnTest {
         // HDMI 1 was showing in the same player when HDMI 2 was plugged in.
         switchFrom(firePlayer)
 
-        assertEquals(ROZAN, inputReturn.onUnplugged(HDMI2, FIRE_INPUTS))
+        assertEquals(ROZAN, inputReturn.onUnplugged(HDMI2))
     }
 
     @Test
@@ -55,14 +56,15 @@ class InputReturnTest {
         inputReturn.onSwitching(HDMI2, FIRE_INPUTS)
         inputReturn.onActivity(firePlayer)
 
-        assertEquals(ROZAN, inputReturn.onUnplugged(HDMI2, FIRE_INPUTS))
+        assertEquals(ROZAN, inputReturn.onUnplugged(HDMI2))
     }
 
     @Test
-    fun `stays when the player is no longer in front`() {
+    fun `Rozan's AirPlay screen in front of the player ends the switch`() {
         switchFrom(netflix)
+        inputReturn.onActivity(mirror)
 
-        assertNull(inputReturn.onUnplugged(HDMI2, NETFLIX))
+        assertNull(inputReturn.onUnplugged(HDMI2))
     }
 
     @Test
@@ -73,7 +75,7 @@ class InputReturnTest {
         inputReturn.onActivity(firePlayer)
 
         assertNull(inputReturn.input)
-        assertNull(inputReturn.onUnplugged(HDMI2, FIRE_INPUTS))
+        assertNull(inputReturn.onUnplugged(HDMI2))
     }
 
     @Test
@@ -85,13 +87,13 @@ class InputReturnTest {
     }
 
     @Test
-    fun `Rozan's other screens in front of the player do not end it`() {
+    fun `the prompt in front of the player does not end it`() {
         switchFrom(netflix)
         // Another device was plugged in: its prompt shows over the player and is turned down.
         inputReturn.onActivity(prompt)
         inputReturn.onActivity(firePlayer)
 
-        assertEquals(NETFLIX, inputReturn.onUnplugged(HDMI2, FIRE_INPUTS))
+        assertEquals(NETFLIX, inputReturn.onUnplugged(HDMI2))
     }
 
     @Test
@@ -100,16 +102,16 @@ class InputReturnTest {
         inputReturn.onActivity(youtube)
         switchFrom(youtube)
 
-        assertEquals(YOUTUBE, inputReturn.onUnplugged(HDMI2, FIRE_INPUTS))
+        assertEquals(YOUTUBE, inputReturn.onUnplugged(HDMI2))
     }
 
     @Test
     fun `another input going away changes nothing`() {
         switchFrom(netflix)
 
-        assertNull(inputReturn.onUnplugged(HDMI3, FIRE_INPUTS))
+        assertNull(inputReturn.onUnplugged(HDMI3))
         assertEquals(HDMI2, inputReturn.input)
-        assertEquals(NETFLIX, inputReturn.onUnplugged(HDMI2, FIRE_INPUTS))
+        assertEquals(NETFLIX, inputReturn.onUnplugged(HDMI2))
     }
 
     @Test
@@ -118,7 +120,7 @@ class InputReturnTest {
         inputReturn.onSwitching(HDMI2, FIRE_INPUTS)
         inputReturn.onActivity(netflix)
 
-        assertNull(inputReturn.onUnplugged(HDMI2, NETFLIX))
+        assertNull(inputReturn.onUnplugged(HDMI2))
         assertNull(inputReturn.input)
     }
 
@@ -130,7 +132,7 @@ class InputReturnTest {
         inputReturn.onActivity(firePlayer)
 
         assertNull(inputReturn.input)
-        assertNull(inputReturn.onUnplugged(HDMI2, FIRE_INPUTS))
+        assertNull(inputReturn.onUnplugged(HDMI2))
     }
 
     @Test
@@ -140,7 +142,7 @@ class InputReturnTest {
         inputReturn.onActivity(firePlayer)
 
         assertNull(inputReturn.input)
-        assertNull(inputReturn.onUnplugged(HDMI2, FIRE_INPUTS))
+        assertNull(inputReturn.onUnplugged(HDMI2))
     }
 
     @Test
@@ -148,7 +150,7 @@ class InputReturnTest {
         inputReturn.onActivity(netflix)
         inputReturn.onActivity(firePlayer)
 
-        assertNull(inputReturn.onUnplugged(HDMI2, FIRE_INPUTS))
+        assertNull(inputReturn.onUnplugged(HDMI2))
     }
 
     private companion object {

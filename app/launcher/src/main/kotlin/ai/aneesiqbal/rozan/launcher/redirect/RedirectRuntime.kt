@@ -1,5 +1,6 @@
 package ai.aneesiqbal.rozan.launcher.redirect
 
+import ai.aneesiqbal.rozan.launcher.inputs.InputPromptActivity
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_AWAITING
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_HANDOVER
 import ai.aneesiqbal.rozan.launcher.redirect.RedirectContract.KEY_LAST_ACTIVITY
@@ -78,12 +79,7 @@ internal object RedirectRuntime {
     fun onInputUnplugged(
         context: Context,
         inputId: String,
-        windows: HomeRedirector.Windows,
-    ): String? =
-        synchronized(lock) {
-            val inputReturn = inputReturn(context)
-            if (inputReturn.input == inputId) inputReturn.onUnplugged(inputId, windows.activeWindowPackage()) else null
-        }
+    ): String? = synchronized(lock) { inputReturn(context).onUnplugged(inputId) }
 
     fun onHomePressed(
         context: Context,
@@ -143,7 +139,11 @@ internal object RedirectRuntime {
     }
 
     private fun inputReturn(context: Context): InputReturn =
-        inputReturn ?: InputReturn(HomeSetupReader.rozanHome(context)).also { inputReturn = it }
+        inputReturn
+            ?: InputReturn(ActivityId(context.packageName, InputPromptActivity::class.java.name)).also {
+                inputReturn =
+                    it
+            }
 
     private fun redirector(context: Context): HomeRedirector =
         redirector ?: HomeRedirector(HomeSetupReader.rozanHome(context)).also {
