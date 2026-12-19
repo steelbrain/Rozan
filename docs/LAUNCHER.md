@@ -96,7 +96,9 @@ panel in the top right corner, over whatever is on screen: the input's
 name, "A device was connected. Switch to it?", "Switch" and "Not now".
 
 - "Switch" opens the input in the TV's own player, as choosing it in the
-  TV's input list would. On Fire TV that is Fire OS's HDMI player.
+  TV's input list would. On Fire TV that is Fire OS's HDMI player, which
+  can show its weak-signal message for a few seconds until the device's
+  picture arrives.
 - "Not now", Back or Home closes the panel. It also goes away by itself
   when the device is unplugged first.
 - When the device is unplugged while its picture is on screen, the app that

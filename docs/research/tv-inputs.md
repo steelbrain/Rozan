@@ -675,9 +675,19 @@ from adb.
 - Hot-plug: with nothing plugged in, all four ports report
   `INPUT_STATE_CONNECTED_STANDBY` (1), not `DISCONNECTED`, and their
   hardware reports `cable_connection_status=0` (unknown).
-  `dumpsys hdmi_control` logs each plug and unplug (`port=1
-  connected=true`, then `false`). Which states `onInputStateChanged`
-  reports for a plug and an unplug has not been seen yet (11, item 6).
+  `dumpsys hdmi_control` logs each plug and unplug (`hotplug port=1
+  connected=true`, then `false`). Plugging a device into HDMI 1 reached an
+  Amazon app's `TvInputCallback.onInputStateChanged` as `CONNECTED` (0)
+  about 10 ms after the HDMI service's hotplug event, and the cable coming
+  out as `CONNECTED_STANDBY` (1), never `DISCONNECTED` (logcat,
+  2026-12-18). A cable pushed in unevenly bounced: connected,
+  disconnected, connected within 2 seconds, each a callback. The state
+  follows the cable, not the picture: Amazon's player, already on HDMI 1,
+  got video 4 seconds after the plug, showing its weak-signal dialog until
+  then. Fire OS did not switch to the port or show anything of its own.
+  Unplugging the device 2 minutes later gave `CONNECTED_STANDBY` the same
+  way, and the player stayed in front, showing its weak-signal dialog
+  (`FtveWeakSignalDialogFragment`, a fragment of the player activity).
 - Not checked: other Fire OS builds (7, 14), MediaTek-based Fire TV sets
   (`com.mediatek.tis`, 8.4), and the Cube.
 
@@ -1072,8 +1082,11 @@ sections above:
   instead when the app was Rozan, was the player itself (one input to
   another), is unknown, or has no launch intent or fails to start. Once the
   player has shown, an activity of another app, or Rozan's home, ends the
-  wait. A real plug and unplug have not been seen through
-  `onInputStateChanged` yet (8.6, 11).
+  wait. On the TV of 8.6, a plug and an unplug reach the callback as
+  `CONNECTED` and `CONNECTED_STANDBY`; a bouncing cable gives a plug, an
+  unplug and a plug, so the panel can show, close and show again, and with
+  the automatic switch on, Rozan can switch, go back and switch again,
+  ending on the input. There is no debounce (no timers, AGENTS.md).
 - **Tests**: on the API 36 emulator, the real `TvInputManager` path (list,
   custom name, hidden flag, callbacks, the service-icon rule) runs against
   the test input of 10.1. The passthrough intent is sent through the real
