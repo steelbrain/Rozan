@@ -121,8 +121,9 @@ Limits:
   the TV's settings are left out. A device found over HDMI-CEC does not
   bring the panel up by itself; its port does.
 - On Fire TV, Rozan asks Fire OS's own input service to switch, and that
-  service knows the ports by their system names "HDMI1" to "HDMI4". A port
-  Fire OS names otherwise gets no panel.
+  service knows the ports by their system names "HDMI1" to "HDMI4" ("HDMI
+  1" to "HDMI 4" on some TVs). A port Fire OS names otherwise gets no
+  panel.
 - Elsewhere, unplugging brings the earlier app back only when one of the
   TV's own apps showed the input.
 

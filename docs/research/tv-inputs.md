@@ -689,8 +689,17 @@ from adb.
   Unplugging the device 2 minutes later gave `CONNECTED_STANDBY` the same
   way, and the player stayed in front, showing its weak-signal dialog
   (`FtveWeakSignalDialogFragment`, a fragment of the player activity).
-- Not checked: other Fire OS builds (7, 14), MediaTek-based Fire TV sets
-  (`com.mediatek.tis`, 8.4), and the Cube.
+- MediaTek: on a TCL 85Q550F (Fire OS 8.1.8.6, `com.mediatek.tis`), the
+  ports are `com.mediatek.tis/.HdmiInputService/HW2` to `HW5`, labelled
+  "HDMI 1" to "HDMI 4", with a space (read with `service call tv_input 1
+  i32 0`, `getTvInputList`). `inputType` 3 opened Amazon's player on `HW3`,
+  "HDMI 2", so Amazon's service matches those labels too; its
+  `overlay.ginza` resource overlays, which may hold the mapping, cannot be
+  read over adb. Idle ports report `CONNECTED_STANDBY` (1) as on the
+  Amlogic TV, and a plug on HDMI 2 reached `onInputStateChanged` as
+  `CONNECTED` 3 ms after the hotplug event. Rozan matches labels ignoring
+  spaces and case.
+- Not checked: other Fire OS builds (7, 14) and the Cube.
 
 ## 9. Opening the system's input picker
 
@@ -1048,11 +1057,12 @@ sections above:
   Edition and Omni TVs): never the menu. The passthrough intent is reported
   to land in Live TV's settings on Fire OS 6, 7, 8 and 14, and Amazon's
   player needs `TUNE_INPUT` (8.4). Amazon's switch service (8.6) could
-  switch from the menu, but it is known on one TV only and reaches only
-  ports labelled "HDMI1" to "HDMI4", so only the plug-in prompt below uses
-  it. Rozan never has inputs of its own there, so the TV's own list is the only
-  way: the button opens Amazon's inputs view or the Cube's chooser (or a
-  `VIEW_INPUTS` handler) where one of them resolves as above. The Inputs
+  switch from the menu, but it is known on two TVs only and reaches only
+  ports labelled "HDMI1" to "HDMI4" or "HDMI 1" to "HDMI 4", so only the
+  plug-in prompt below uses it. Rozan never has inputs of its own there,
+  so the TV's own list is the only way: the button opens Amazon's inputs
+  view or the Cube's chooser (or a `VIEW_INPUTS` handler) where one of
+  them resolves as above. The Inputs
   link opened the Inputs tab on one Fire OS 8.1.8.6 TV (9.3); the other
   Amazon routes are **UNCONFIRMED** (11). The flag is the system feature that
   `HomeSetupReader.isFireOs` reads. A `TvView` in Rozan's own activity

@@ -48,9 +48,6 @@ object SystemIntents {
         )
     private const val FIRE_EXTRA_INPUT_TYPE = "inputType"
 
-    /** Fire OS's number for each HDMI port, keyed by the port's system label (8.6). */
-    private val FIRE_INPUT_TYPES = mapOf("HDMI1" to 2, "HDMI2" to 3, "HDMI3" to 4, "HDMI4" to 10)
-
     /** The system settings app. */
     fun systemSettings(context: Context): List<Intent> {
         val fire = explicit(context, FIRE_SETTINGS, Intent.ACTION_MAIN)
@@ -154,10 +151,6 @@ object SystemIntents {
         return if (resolved != null) intent else null
     }
 
-    /** Fire OS's number for the HDMI port labelled [label], matched as Fire OS matches it: ignoring case. */
-    private fun fireInputType(label: String): Int? =
-        FIRE_INPUT_TYPES.entries.firstOrNull { it.key.equals(label, ignoreCase = true) }?.value
-
     /**
      * Starts [intent]'s foreground service, such as [fireInputSwitch]'s, which
      * enters the foreground itself. Returns false if the system refused.
@@ -256,3 +249,9 @@ object SystemIntents {
 
     private fun packageUri(packageName: String): Uri = Uri.fromParts("package", packageName, null)
 }
+
+/** Fire OS's number for each HDMI port, keyed by its system label without spaces (docs/research/tv-inputs.md, 8.6). */
+private val FIRE_INPUT_TYPES = mapOf("HDMI1" to 2, "HDMI2" to 3, "HDMI3" to 4, "HDMI4" to 10)
+
+/** Fire OS's number for the port labelled [label]: "HDMI2" on Amlogic TVs, "HDMI 2" on MediaTek ones, any case. */
+internal fun fireInputType(label: String): Int? = FIRE_INPUT_TYPES[label.filterNot(Char::isWhitespace).uppercase()]
